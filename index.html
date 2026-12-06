@@ -97,7 +97,21 @@ form input{width:100%;font-size:16px;padding:9px;border:1px solid var(--line);bo
 .pomo{font-size:clamp(40px,6vw,52px)}
 .btns .btn.sel{background:var(--acc);color:#14213a}
 .sess{text-align:center;font-size:14px;margin-top:10px;color:var(--mut)}.sess b{color:var(--ink)}
-.slog{margin:10px 0 0;padding:0;list-style:none;font-size:14px;max-height:180px;overflow:auto}
+.kin{width:100%;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-top:4px}
+.wnav{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:600;white-space:nowrap}
+.wnav button{width:44px;height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-size:22px;cursor:pointer}
+.wnav button:disabled{opacity:.35;cursor:default}
+.wsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:6px 0 14px}
+.wsum div{background:var(--bg);border-radius:14px;padding:12px 14px}.wsum small{display:block;color:var(--mut);font-size:13px}
+.wsum b{font:700 26px Lexend}.wsum .w{color:var(--bio)}.wsum .b{color:var(--kim)}
+.lday{border-top:1px solid var(--line);padding:10px 0}
+.lday h4{margin:0 0 4px;font:600 15px Inter;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.lday h4 span{color:var(--mut);font-weight:500;font-size:14px}
+.lday.now h4{color:var(--fiz)}
+.slog{margin:10px 0 0;padding:0;list-style:none;font-size:14px}
+.slog li div{flex:1}.slog li small{color:var(--mut)}
+.slog button{border:0;background:none;color:var(--mut);cursor:pointer;min-width:32px;min-height:32px}
+@media(max-width:600px){.wsum{grid-template-columns:1fr 1fr}.wsum div:first-child{grid-column:1/-1}.wnav{margin-left:0}}
 .slog li{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:9px;background:var(--bg);margin-top:4px}
 .slog li span:last-child{white-space:nowrap}.slog .w{color:var(--bio);font-weight:600}.slog .b{color:var(--kim);font-weight:600}
 .tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
@@ -146,8 +160,11 @@ footer{color:var(--mut);font-size:13px;text-align:center}
    <div class="btns" id="gpre"></div>
    <div class="btns" style="margin-top:8px"><button class="btn" id="gmain">Başlat</button><button class="btn alt" id="greset">Sıfırla</button></div>
   </div>
+  <label for="knote" style="display:block;font-size:13px;color:var(--mut);margin-top:12px">Ne çalışıyorsun?</label>
+  <input id="knote" list="kopts" class="kin" placeholder="ör. Fizik – Newton yasaları">
+  <datalist id="kopts"></datalist>
   <div class="sess" id="cur"></div>
-  <ol class="slog" id="slog"></ol>
+  <div class="sess"><a href="#gunluk" style="color:var(--fiz)">Çalışma günlüğüne git ↓</a></div>
   <div class="tot"><div><small>Bugün çalışılan</small><b id="tw">0 dk</b></div><div><small>Bugün mola</small><b id="tb">0 dk</b></div></div>
   <div style="text-align:center;color:var(--mut);font-size:13px;margin-top:6px" id="tweek"></div>
  </div>
@@ -155,6 +172,13 @@ footer{color:var(--mut);font-size:13px;text-align:center}
   <div style="color:var(--mut);font-size:14px">İki görevini de bitirdiğin ardışık gün sayısı. Pazarlar seriyi bozmaz.</div>
   <h3 style="margin-top:16px;font-size:16px">Telafi edilecekler</h3><ul class="miss" id="miss"></ul>
  </div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="gunluk"><div class="wrap card">
+<div class="wkhead"><h2 style="margin:0;font-size:24px">Çalışma günlüğü</h2>
+<div class="wnav"><button id="lprev" aria-label="Önceki hafta">‹</button><span id="lwk"></span><button id="lnext" aria-label="Sonraki hafta">›</button></div></div>
+<div class="wsum" id="lsum"></div>
+<div id="ldays"></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap grid3" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
@@ -332,11 +356,31 @@ const dk=s=>{s=Math.floor(s);if(s<60)return s+' sn';const m=Math.floor(s/60);ret
 S.o=S.o||{};
 const addT=(m,sec)=>{const k=key(new Date());S.t[k]=S.t[k]||{w:0,b:0};S.t[k][m]+=sec;save()};
 const flush=()=>{if(!S.k)return;const sec=(Date.now()-S.k.s)/1000;addT(S.k.m,sec);S.k.seg+=sec;S.k[S.k.m]=(S.k[S.k.m]||0)+sec;S.k.s=Date.now()};
+// çalışma günlüğü: Pazartesi başlangıçlı haftalar
+const mon=d=>add(d,-((d.getDay()+6)%7));
+let lw=mon(T);
+const GN=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
 function slog(){
- const L=S.o[pk]||[];let w=0,b=0;L.forEach(x=>{w+=x.w;b+=x.b});
- $('slog').innerHTML=L.map((x,i)=>`<li><span>${i+1}. oturum <small style="color:var(--mut)">${x.t}</small></span><span><span class="w">${dk(x.w)}</span> çalışma · <span class="b">${dk(x.b)}</span> mola</span></li>`).join('')+
-  (L.length>1?`<li style="background:none;border-top:1px solid var(--line);border-radius:0"><b>Toplam</b><span><span class="w">${dk(w)}</span> çalışma · <span class="b">${dk(b)}</span> mola</span></li>`:'');
+ const s=lw,thisW=+lw===+mon(T);let W2=0,B2=0,n=0,html='';
+ for(let i=0;i<7;i++){const d=add(s,i),k=key(d),L=S.o[k]||[];let w=0,b=0;L.forEach(x=>{w+=x.w;b+=x.b});W2+=w;B2+=b;n+=L.length;
+  if(!L.length&&+d!==+T)continue;
+  html=`<div class="lday${+d===+T?' now':''}"><h4>${GN[d.getDay()]}, ${fmt(d)}${+d===+T?' · bugün':''}<span>${L.length?`${dk(w)} çalışma · ${dk(b)} mola`:'Henüz oturum yok'}</span></h4>
+  <ul class="slog">${L.map((x,j)=>`<li><div><b>${j+1}. oturum</b> <small>${esc(x.t)}</small><br>${x.n?esc(x.n):'<small>Konu yazılmadı</small>'}</div><span><span class="w">${dk(x.w)}</span> · <span class="b">${dk(x.b)}</span> mola</span><button data-k="${k}" data-j="${j}" aria-label="Oturumu sil">✕</button></li>`).join('')}</ul></div>`+html;}
+ $('lwk').textContent=fmt(s)+' – '+fmt(add(s,6));
+ const pi=Math.floor(diff(s,START)/7);
+ $('lsum').innerHTML=`<div><small>${thisW?'Bu hafta':'O hafta'}${pi>=0&&pi<16?' · '+(pi+1)+'. hafta':''}</small><b class="w">${dk(W2)}</b> <span style="color:var(--mut)">çalıştın</span></div><div><small>Mola</small><b class="b">${dk(B2)}</b></div><div><small>Oturum</small><b>${n}</b></div>`;
+ $('ldays').innerHTML=html||'<p style="color:var(--mut)">Bu hafta kayıt yok.</p>';
+ $('lnext').disabled=thisW;
+ $('ldays').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>{const L=S.o[b.dataset.k],x=L[+b.dataset.j];
+  const t=S.t[b.dataset.k];if(t){t.w=Math.max(0,t.w-x.w);t.b=Math.max(0,t.b-x.b)}L.splice(+b.dataset.j,1);save();slog();totals()});
 }
+$('lprev').onclick=()=>{lw=add(lw,-7);slog()};
+$('lnext').onclick=()=>{if(+lw<+mon(T)){lw=add(lw,7);slog()}};
+{const wi=Math.floor(diff(T,START)/7),di=diff(T,START)-wi*7;const o=[];
+ if(wi>=0&&wi<16&&di<6){o.push(SUB[W[wi][0]]+' – '+W[wi][2][di],AGS[di]+' – '+W[wi][3][di])}
+ o.push('Deneme sınavı','Yanlış analizi','Genel tekrar');
+ $('kopts').innerHTML=o.map(x=>`<option value="${esc(x)}">`).join('')}
+$('knote').oninput=()=>{if(S.k){S.k.n=$('knote').value;save()}};
 const beep=()=>{try{const a=new AudioContext();[0,.5,1].forEach(t=>{const o=a.createOscillator();o.frequency.value=740;o.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3)})}catch(e){}};
 function totals(){
  const t=S.t[pk]||{w:0,b:0},live=S.k?(Date.now()-S.k.s)/1000:0;
@@ -355,9 +399,10 @@ function kshow(){
  else $('cur').textContent=(S.o[pk]||[]).length?'':'Bitir dediğinde oturumun burada listelenir.';
  totals();
 }
-$('kmain').onclick=()=>{flush();if(S.k){S.k.m=S.k.m==='w'?'b':'w';S.k.seg=0}else S.k={m:'w',s:Date.now(),seg:0,w:0,b:0,st:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})};save();kshow()};
+$('kmain').onclick=()=>{flush();if(S.k){S.k.m=S.k.m==='w'?'b':'w';S.k.seg=0}else S.k={m:'w',s:Date.now(),seg:0,w:0,b:0,st:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),n:$('knote').value.trim()};save();kshow()};
+if(S.k&&S.k.n)$('knote').value=S.k.n;
 $('kstop').onclick=()=>{if(!S.k)return;flush();const k=key(new Date());S.o[k]=S.o[k]||[];
- S.o[k].push({w:S.k.w||0,b:S.k.b||0,t:(S.k.st||'')+'–'+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});S.k=null;save();slog();kshow()};
+ S.o[k].push({w:S.k.w||0,b:S.k.b||0,t:(S.k.st||'')+'–'+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),n:$('knote').value.trim()});S.k=null;$('knote').value='';lw=mon(T);save();slog();kshow()};
 slog();
 // geri sayım
 let gLen=25*60,gEnd=null,gLeft=gLen,gTm=null;
