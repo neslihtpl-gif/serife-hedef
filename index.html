@@ -156,6 +156,9 @@ footer{color:var(--mut);font-size:13px;text-align:center}
 <p style="font-size:14px;color:var(--mut);margin:0 0 10px">4 yanlış 1 doğruyu götürür. Net = Doğru − Yanlış ÷ 4</p>
 <div class="calc" id="calc"></div>
 <div class="nres"><div><small>ÖABT net</small><b id="no">0</b></div><div><small>AGS net</small><b id="na">0</b></div></div>
+<h3 style="font-size:16px;margin:16px 0 6px">Bu netle geçmiş yıllarda tahmini ÖABT puanı</h3>
+<table class="stack" style="font-size:14px"><thead><tr><th>Sınav</th><th>Ort. net</th><th>Tahmini puan</th><th>Durum</th></tr></thead><tbody id="yp"></tbody></table>
+<p style="font-size:12px;color:var(--mut);margin:6px 0 0">Kaba tahmindir: ÖSYM'nin yayımladığı ortalama netlerle, ortalama ≈ 70 puan kabul edilerek hesaplandı. Netin 50 soruluk ÖABT'ye göre girildiği varsayıldı; 75 soruluk yıllara oranlandı. *2026 verisi ikincil kaynaktandır. Gerçek puan AGS ile birlikte ve o yılın dağılımına göre hesaplanır.</p>
 <div class="btns" style="justify-content:flex-start;margin-top:12px"><button class="btn" id="tolog">Deneme olarak kaydet</button><button class="btn alt" id="cclr">Temizle</button></div>
 </div>
 <div class="card"><h3>Yanlış defteri</h3>
@@ -356,7 +359,14 @@ const CS=[['o','ÖABT – Alan bilgisi'],['o','ÖABT – Alan eğitimi'],['a','A
 $('calc').innerHTML='<span></span><span class="h">Doğru</span><span class="h">Yanlış</span>'+CS.map((c,i)=>`<label for="cd${i}">${c[1]}</label><input type="number" min="0" inputmode="numeric" id="cd${i}" aria-label="${c[1]} doğru"><input type="number" min="0" inputmode="numeric" id="cy${i}" aria-label="${c[1]} yanlış">`).join('');
 let nets={o:0,a:0},used={o:false,a:false};
 const calc=()=>{nets={o:0,a:0};used={o:false,a:false};CS.forEach((c,i)=>{const d=$('cd'+i).value,y=$('cy'+i).value;if(d!==''||y!=='')used[c[0]]=true;nets[c[0]]+=(+d||0)-(+y||0)/4});
- $('no').textContent=+nets.o.toFixed(2);$('na').textContent=+nets.a.toFixed(2)};
+ $('no').textContent=+nets.o.toFixed(2);$('na').textContent=+nets.a.toFixed(2);
+ $('yp').innerHTML=used.o?YRS.map(([y,q,m,sd,n])=>{const net=Math.min(q,Math.max(0,nets.o*q/50)),p=Math.round(puan(net,q,m)*10)/10;
+  return `<tr><td>${y}</td><td>${m.toLocaleString('tr-TR')} / ${q}</td><td>≈ ${p.toLocaleString('tr-TR')}</td><td>${p>=70?'Ortalamanın üstü':'Ortalamanın altı'}</td></tr>`}).join(''):'<tr><td colspan="4" style="color:var(--mut)">ÖABT doğru/yanlış girince burada görünür.</td></tr>'};
+// ÖSYM verileri: [yıl, soru, ort. net, net s.sapma, aday]
+const YRS=[['2022 KPSS',75,24.964,10.056,18412],['2024 KPSS',75,28.779,11.38,16581],['2026 MEB-AGS*',50,16.5,8.7,13468]];
+// ÖSYM tipi ölçekleme (yaklaşık): ortalama = 70, tam net = 100, sıfır net ≈ 40
+const puan=(net,q,m)=>net>=m?70+30*(net-m)/(q-m):40+30*net/m;
+calc();
 $('calc').oninput=calc;
 $('cclr').onclick=()=>{$('calc').querySelectorAll('input').forEach(i=>i.value='');calc()};
 $('tolog').onclick=()=>{if(!used.o&&!used.a)return;S.d.push({t:key(T),o:used.o?+nets.o.toFixed(2):null,a:used.a?+nets.a.toFixed(2):null});save();deneme();$('cclr').onclick();$('chart').scrollIntoView({behavior:'smooth',block:'center'})};
