@@ -2,8 +2,16 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ÖABT Fen Ajandası</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Hedef ÖABT">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10284f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -20,6 +28,10 @@
 td small.rl{margin-top:6px;padding:6px 8px;border-radius:8px;background:light-dark(#eef4ff,#0f1a2c);color:var(--ink)}
 tr.gray td small.rl{color:var(--mut)}
 .rv ul{margin:6px 0 0;padding-left:18px;font-size:14px;color:var(--mut)}
+.inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9;display:flex;gap:10px;align-items:flex-start;background:#fff;color:#14213a;border-radius:16px;padding:14px 16px;box-shadow:0 10px 40px rgba(0,0,0,.35);font-size:15px}
+.inst[hidden]{display:none}.inst div{flex:1}.inst .sh{display:inline-block;border:1px solid #9ab;border-radius:5px;padding:0 4px}
+.inst button{border:0;background:none;font-size:18px;min-width:36px;min-height:36px;cursor:pointer;color:#14213a}
+@media(display-mode:standalone){.hero{padding-top:calc(clamp(24px,4vw,56px) + env(safe-area-inset-top))}}
 .rev{margin-top:10px;font-size:14px;background:light-dark(#eef4ff,#0f1a2c);border-radius:12px;padding:10px 12px}.rev small{color:var(--mut)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -132,6 +144,7 @@ footer{color:var(--mut);font-size:13px;text-align:center}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
+<div class="inst" id="inst" hidden><div><b>📲 Uygulama olarak kur</b><br>Aşağıdaki <b>Paylaş</b> düğmesine <span class="sh">⬆︎</span> dokun, sonra <b>“Ana Ekrana Ekle”</b> seç. Simgeye dokunarak tam ekran açarsın.</div><button id="instx" aria-label="Kapat">✕</button></div>
 <header class="band hero"><div class="wrap">
 <svg class="atom" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="3"><ellipse cx="100" cy="100" rx="90" ry="32"/><ellipse cx="100" cy="100" rx="90" ry="32" transform="rotate(60 100 100)"/><ellipse cx="100" cy="100" rx="90" ry="32" transform="rotate(120 100 100)"/><circle cx="100" cy="100" r="12" fill="#fff"/></svg>
 <div class="top">
@@ -479,6 +492,12 @@ function yd(){$('yl').innerHTML=S.y.length?S.y.map((x,i)=>`<li class="${x.ok?'ok
  $('yl').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.y.splice(+b.dataset.del,1);save();yd()})}
 $('yf').onsubmit=e=>{e.preventDefault();S.y.unshift({k:$('yk').value.trim(),n:$('yn').value.trim(),t:fmt(T),ok:false});save();$('yk').value=$('yn').value='';yd()};
 yd();
+// iPhone: Safari'de ve henüz kurulmamışsa kurulum ipucu göster
+{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+ app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ if(ios&&!app&&!S.instx)$('inst').hidden=false;
+ $('instx').onclick=()=>{$('inst').hidden=true;S.instx=1;save()}}
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 function renderAll(){header();today();tabs();week();prog();streak()}
 renderAll();deneme();pshow();
 }
