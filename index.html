@@ -96,6 +96,10 @@ form input{width:100%;font-size:16px;padding:9px;border:1px solid var(--line);bo
 .state.w{color:var(--bio)}.state.b{color:var(--kim)}
 .pomo{font-size:clamp(40px,6vw,52px)}
 .btns .btn.sel{background:var(--acc);color:#14213a}
+.sess{text-align:center;font-size:14px;margin-top:10px;color:var(--mut)}.sess b{color:var(--ink)}
+.slog{margin:10px 0 0;padding:0;list-style:none;font-size:14px;max-height:180px;overflow:auto}
+.slog li{display:flex;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:9px;background:var(--bg);margin-top:4px}
+.slog li span:last-child{white-space:nowrap}.slog .w{color:var(--bio);font-weight:600}.slog .b{color:var(--kim);font-weight:600}
 .tot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .tot div{background:var(--bg);border-radius:12px;padding:8px 12px;text-align:center}.tot small{display:block;color:var(--mut);font-size:13px}
 .tot b{font:700 22px Lexend;color:var(--bio)}.tot div+div b{color:var(--kim)}
@@ -142,6 +146,8 @@ footer{color:var(--mut);font-size:13px;text-align:center}
    <div class="btns" id="gpre"></div>
    <div class="btns" style="margin-top:8px"><button class="btn" id="gmain">Başlat</button><button class="btn alt" id="greset">Sıfırla</button></div>
   </div>
+  <div class="sess" id="cur"></div>
+  <ol class="slog" id="slog"></ol>
   <div class="tot"><div><small>Bugün çalışılan</small><b id="tw">0 dk</b></div><div><small>Bugün mola</small><b id="tb">0 dk</b></div></div>
   <div style="text-align:center;color:var(--mut);font-size:13px;margin-top:6px" id="tweek"></div>
  </div>
@@ -322,9 +328,15 @@ $('rv').innerHTML=RV.map(r=>{const cur=T>=r[0]&&T<=r[1];return `<tr class="${cur
 S.t=S.t||{};S.k=S.k||null; // S.k={m:'w'|'b',s:başlangıç ms,seg:bu oturumun süresi}
 const pk=key(T);
 const hms=s=>{s=Math.max(0,Math.floor(s));return [s/3600|0,(s%3600)/60|0,s%60].map(n=>String(n).padStart(2,'0')).join(':')};
-const dk=s=>{const m=Math.round(s/60);return m<60?m+' dk':Math.floor(m/60)+' sa '+(m%60)+' dk'};
+const dk=s=>{s=Math.floor(s);if(s<60)return s+' sn';const m=Math.floor(s/60);return m<60?m+' dk':Math.floor(m/60)+' sa '+(m%60)+' dk'};
+S.o=S.o||{};
 const addT=(m,sec)=>{const k=key(new Date());S.t[k]=S.t[k]||{w:0,b:0};S.t[k][m]+=sec;save()};
-const flush=()=>{if(!S.k)return;const sec=(Date.now()-S.k.s)/1000;addT(S.k.m,sec);S.k.seg+=sec;S.k.s=Date.now()};
+const flush=()=>{if(!S.k)return;const sec=(Date.now()-S.k.s)/1000;addT(S.k.m,sec);S.k.seg+=sec;S.k[S.k.m]=(S.k[S.k.m]||0)+sec;S.k.s=Date.now()};
+function slog(){
+ const L=S.o[pk]||[];let w=0,b=0;L.forEach(x=>{w+=x.w;b+=x.b});
+ $('slog').innerHTML=L.map((x,i)=>`<li><span>${i+1}. oturum <small style="color:var(--mut)">${x.t}</small></span><span><span class="w">${dk(x.w)}</span> çalışma · <span class="b">${dk(x.b)}</span> mola</span></li>`).join('')+
+  (L.length>1?`<li style="background:none;border-top:1px solid var(--line);border-radius:0"><b>Toplam</b><span><span class="w">${dk(w)}</span> çalışma · <span class="b">${dk(b)}</span> mola</span></li>`:'');
+}
 const beep=()=>{try{const a=new AudioContext();[0,.5,1].forEach(t=>{const o=a.createOscillator();o.frequency.value=740;o.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.3)})}catch(e){}};
 function totals(){
  const t=S.t[pk]||{w:0,b:0},live=S.k?(Date.now()-S.k.s)/1000:0;
@@ -338,10 +350,15 @@ function kshow(){
  else{const live=S.k.seg+(Date.now()-S.k.s)/1000;$('ktime').textContent=hms(live);
   if(S.k.m==='w'){st.textContent='📚 Çalışıyorsun';st.className='state w';$('kmain').textContent='☕ Mola ver'}
   else{st.textContent='☕ Moladasın';st.className='state b';$('kmain').textContent='▶ Devam et'}}
+ if(S.k){const live=(Date.now()-S.k.s)/1000,w=(S.k.w||0)+(S.k.m==='w'?live:0),b=(S.k.b||0)+(S.k.m==='b'?live:0);
+  $('cur').innerHTML=`Bu oturum: <b style="color:var(--bio)">${dk(w)}</b> çalışma · <b style="color:var(--kim)">${dk(b)}</b> mola`}
+ else $('cur').textContent=(S.o[pk]||[]).length?'':'Bitir dediğinde oturumun burada listelenir.';
  totals();
 }
-$('kmain').onclick=()=>{flush();S.k={m:S.k&&S.k.m==='w'?'b':'w',s:Date.now(),seg:0};save();kshow()};
-$('kstop').onclick=()=>{flush();S.k=null;save();kshow()};
+$('kmain').onclick=()=>{flush();if(S.k){S.k.m=S.k.m==='w'?'b':'w';S.k.seg=0}else S.k={m:'w',s:Date.now(),seg:0,w:0,b:0,st:new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})};save();kshow()};
+$('kstop').onclick=()=>{if(!S.k)return;flush();const k=key(new Date());S.o[k]=S.o[k]||[];
+ S.o[k].push({w:S.k.w||0,b:S.k.b||0,t:(S.k.st||'')+'–'+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});S.k=null;save();slog();kshow()};
+slog();
 // geri sayım
 let gLen=25*60,gEnd=null,gLeft=gLen,gTm=null;
 const PRE=[15,25,45,60,90];
