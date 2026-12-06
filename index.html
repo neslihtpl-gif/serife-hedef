@@ -13,7 +13,11 @@
    COLOUR and TYPE: deep lab-blue band, white paper, subject colours as tabs; Lexend + Inter
    LAYOUT: hero band (countdown+today), week tabs + table, then tools: progress, pomodoro, denemeler, tekrar planı */
 :root{color-scheme:light dark;--bg:light-dark(#f6f8fc,#0b1422);--card:light-dark(#fff,#132036);--ink:light-dark(#14213a,#e8eef8);--mut:light-dark(#7b8698,#8794aa);--line:light-dark(#e3e8f1,#24324a);--hero:#10284f;--acc:#ffcc33;
---fiz:#2f6fde;--kim:#ef7d22;--bio:#23a06a;--yer:#7b52d6;--fen:#0c9fa8;--ags:#d9437a}
+--fiz:#2f6fde;--kim:#ef7d22;--bio:#23a06a;--yer:#7b52d6;--fen:#0c9fa8;--ags:#d9437a;--den:#c99a06}
+.plan{margin-top:12px;font-size:14px}.plan summary{cursor:pointer;font-weight:600;min-height:32px}
+.plan ol{list-style:none;padding:0;margin:6px 0 0}.plan li{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:8px;padding:5px 0;border-top:1px solid var(--line)}
+.plan li span{font-variant-numeric:tabular-nums;color:var(--mut);white-space:nowrap}.plan em{font-style:normal;color:var(--mut);white-space:nowrap}
+.rev{margin-top:10px;font-size:14px;background:light-dark(#eef4ff,#0f1a2c);border-radius:12px;padding:10px 12px}.rev small{color:var(--mut)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -216,7 +220,13 @@ footer{color:var(--mut);font-size:13px;text-align:center}
 <li>Hedef yetişmezse aceleye getirme; telafi et.</li>
 <li>Bir gün aksarsa bırakma; Pazar'ı telafiye kullan.</li>
 <li>2027 ÖSYM kılavuzu çıkınca kapsamı karşılaştır.</li></ul>
-<p style="font-size:14px;color:var(--mut)">Günde ≈5 saat: 3 saat ÖABT (2 konu + 1 soru), 2 saat AGS.</p></div>
+<h3 style="margin-top:14px">Program mantığı</h3><ul class="rules" style="font-size:14px">
+<li>Pazartesi–Cumartesi 6 saat, Pazar tam dinlenme (en fazla 1 saat telafi).</li>
+<li>Pzt–Per: fen konusu · Cuma: alan eğitimi (ÖABT'nin yaklaşık %20'si, her hafta).</li>
+<li>Cumartesi: 1–4. hafta tarama testi, 5–8. hafta branş denemesi, 9–16. hafta tam deneme.</li>
+<li>Her gün eski konulara aralıklı tekrar: dün, 1 hafta ve 4 hafta önce.</li>
+<li>Her gün 15 paragraf + 10 problem: AGS'nin en çok puan getiren rutini.</li>
+<li>Hedef: günde ≈80 soru, haftada ≈450 soru + 1 deneme. İlk 300 için deneme hedefi ÖABT 40+/50 net.</li></ul></div>
 </div></section>
 </main>
 <footer class="band">İşaretlerin bu cihazın tarayıcısında saklanır. Başarılar! 🍀</footer>
@@ -225,31 +235,38 @@ footer{color:var(--mut);font-size:13px;text-align:center}
 {
 const START=new Date(2026,11,7),EXAM=new Date(2027,4,9);
 const DN=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
-const AGS=['Türkçe','Matematik','Tarih','Coğrafya','Eğitim Bilimleri','Sistem / Mevzuat'];
-const SUB={fiz:'Fizik',kim:'Kimya',bio:'Biyoloji',yer:'Yer bilimi',fen:'Fen eğitimi'};
-const W=[
-['fiz','Temel kavramlar ve hareket',["Fizik biliminin tanımı, alt dalları ve bilimsel yöntem","Ölçme, fiziksel nicelikler ve SI birim sistemi","Temel ve türetilmiş büyüklükler; birim dönüşümleri","Skaler-vektörel büyüklükler ve vektör işlemleri","Konum, alınan yol, yer değiştirme, sürat ve hız","İvme, düzgün doğrusal hareket ve hareket grafikleri"],["Sözcükte anlam","Temel kavramlar ve sayı kümeleri","İslamiyet öncesi Türk tarihi","Türkiye'nin matematik ve özel konumu","Eğitimin temel kavramları ve amaçları","Türk eğitim sisteminin genel yapısı"]],
-['fiz','Kuvvet, hareket ve enerji',["Kuvvet çeşitleri ve bileşke kuvvet","Newton'un hareket yasaları ve eylemsizlik","Serbest cisim diyagramları, sürtünme ve denge","İş, enerji ve güç","Enerjinin korunumu ve mekanik enerji","Momentum, itme ve momentumun korunumu"],["Cümlede anlam","Basamak kavramı ve çözümleme","İlk Türk devletlerinde kültür ve uygarlık","Türkiye'nin yer şekilleri ve jeolojik yapı","Eğitim felsefesi ve eğitim akımları","Millî eğitimin amaç ve temel ilkeleri"]],
-['fiz','Mekanik, basınç ve ısı',["Düzgün çembersel hareket ve merkezcil kuvvet","Kütle çekimi ve Kepler yasalarına giriş","Basınç, sıvı basıncı ve açık hava basıncı","Kaldırma kuvveti ve yüzme-batma","Isı, sıcaklık, öz ısı ve ısıl denge","Hâl değişimi, genleşme ve gaz yasaları"],["Paragrafta ana düşünce ve yardımcı düşünce","Bölme-bölünebilme","İlk Türk-İslam devletleri","Dağlar, ovalar ve platolar","Eğitimin toplumsal, ekonomik ve politik temelleri","Eğitim sisteminin örgütlenmesi"]],
-['fiz','Dalgalar, optik, elektrik ve modern fizik',["Dalga kavramı, dalga türleri ve temel büyüklükler","Yay, su ve ses dalgaları","Işık, yansıma, aynalar ve görüntü","Kırılma, mercekler ve optik araçlar","Elektrik yükü, elektrik alan, akım, direnç ve devreler","Manyetizma, elektromanyetik indüksiyon ve modern fizik; genel test"],["Paragrafta yapı ve anlatım biçimleri","EBOB-EKOK","Türkiye Selçuklu ve Anadolu beylikleri","İklim elemanları ve Türkiye iklimi","Gelişim psikolojisine giriş","Bakanlık ve taşra teşkilatının genel yapısı"]],
-['kim','Atom ve periyodik sistem',["Kimyanın temel kavramları, madde ve özellikleri","Atomun yapısı ve atom modelleri","Atom numarası, kütle numarası, izotop ve iyon","Elektron dizilimi ve orbitallerin temelleri","Periyodik sistemin yapısı ve elementlerin sınıflandırılması","Periyodik özellikler ve kimyasal türler arası etkileşimlere giriş"],["Sözel mantık ve muhakeme","Rasyonel sayılar ve sıralama","Osmanlı kuruluş ve yükselme","Akarsular, göller ve yer altı suları","Gelişim ilkeleri ve gelişim dönemleri","Öğretmenlik mesleğinin temel çerçevesi"]],
-['kim','Kimyasal bağlar ve maddenin hâlleri',["İyonik bağ ve iyonik bileşikler","Kovalent bağ, Lewis yapıları ve molekül geometrisi","Metalik bağ ve zayıf etkileşimler","Katılar ve kristal yapılar","Sıvılar, buhar basıncı ve hâl değişimleri","Gazlar ve temel gaz yasaları; haftalık test"],["Ses bilgisi ve yazım kuralları","Üslü sayılar","Osmanlı kültür ve medeniyet","Toprak ve bitki örtüsü","Öğrenme psikolojisine giriş","Öğretmen hak, görev ve sorumlulukları"]],
-['kim','Mol, çözeltiler ve tepkimeler',["Mol kavramı ve Avogadro sayısı","Kimyasal formüller ve bileşiklerde hesaplamalar","Kimyasal tepkimeler ve denkleştirme","Stokiyometri ve kimyasal hesaplamalar","Çözeltiler, çözünme ve derişim birimleri","Çözünürlük ve çözelti hesaplamaları; test"],["Noktalama işaretleri","Köklü sayılar","Osmanlı duraklama ve gerileme","Nüfus özellikleri ve nüfus politikaları","Davranışçı öğrenme yaklaşımları","Eğitim kurumlarının işleyişi"]],
-['kim','Denge, asit-baz, redoks ve organik',["Tepkime hızı ve etkileyen faktörler","Kimyasal denge ve dengeye etki eden faktörler","Asitler, bazlar, pH ve nötrleşme","Çözünürlük dengesi ve ortak iyon etkisi","Yükseltgenme-indirgenme, elektrokimya ve elektroliz","Organik kimyaya giriş, hidrokarbonlar, fonksiyonel gruplar ve polimerler; kimya genel testi"],["Sözcük türleri","Mutlak değer ve eşitsizlik","Osmanlı dağılma dönemi ve ıslahatlar","Göç, yerleşme ve şehirleşme","Bilişsel ve yapılandırmacı öğrenme","Eğitimde etik ve mesleki sorumluluk"]],
-['bio','Canlıların temel bileşenleri ve hücre',["Canlıların ortak özellikleri ve biyolojik organizasyon","İnorganik bileşikler: su, mineraller, asitler ve bazlar","Organik bileşikler: karbonhidrat, yağ ve protein","Enzimler, vitaminler, ATP ve nükleik asitler","Hücre teorisi, prokaryot ve ökaryot hücre","Hücre organelleri, zar yapısı ve madde geçişleri"],["Fiiller ve fiilimsiler","Birinci derece denklemler","19. yüzyıl Osmanlı ve fikir akımları","Tarım ve hayvancılık","Öğretim ilke ve yöntemleri","İlgili temel kanunların ana çerçevesi"]],
-['bio','Hücre bölünmeleri, üreme ve kalıtım',["Hücre döngüsü ve mitoz bölünme","Mayoz bölünme ve eşeyli üreme","Mendel genetiği ve kalıtım ilkeleri","Monohibrit-dihibrit çaprazlamalar ve kalıtım problemleri","DNA, RNA ve replikasyon","Protein sentezi, genetik şifre ve biyoteknolojiye giriş"],["Cümlenin ögeleri","Oran-orantı","I. Dünya Savaşı ve Mondros","Madenler ve enerji kaynakları","Öğretim strateji, yöntem ve teknikleri","Öğretmenlik mesleğine ilişkin mevzuat"]],
-['bio','İnsan fizyolojisi I',["Sindirim sistemine giriş ve sindirim çeşitleri","İnsanda sindirim sistemi, organlar ve enzimler","Dolaşım sistemi, kan ve kan grupları","Kalbin yapısı, damarlar ve dolaşım çeşitleri","Solunum sistemi ve gaz alışverişi","Boşaltım sistemi, böbrek ve homeostazi; test"],["Cümle türleri ve anlatım bozuklukları","Sayı ve kesir problemleri","Millî Mücadele hazırlık dönemi","Sanayi ve ticaret","Öğretim materyalleri ve teknoloji","Eğitim ve öğretimle ilgili yönetmelik başlıkları"]],
-['bio','İnsan fizyolojisi II',["Sinir sistemine giriş: nöron, impuls ve sinaps","Merkezî sinir sistemi: beyin ve omurilik","Çevresel sinir sistemi, refleks ve otonom sinir sistemi","Endokrin sistem ve hormonlar","Duyu organları","Destek-hareket ve üreme sistemleri; genel test"],["Dil bilgisi genel tekrar","Yaş, yüzde ve kâr-zarar problemleri","Kurtuluş Savaşı cepheleri ve antlaşmalar","Ulaşım, turizm ve hizmet sektörü","Program geliştirme temel kavramları","Mevzuat kavramları ve uygulama örnekleri"]],
-['bio','Bitki biyolojisi',["Bitkisel dokular ve bitki organları","Bitkilerde su ve mineral taşınması","Fotosentez ve etkileyen faktörler","Hücresel solunum ve enerji dönüşümleri","Bitkilerde büyüme, gelişme ve bitki hormonları","Bitkilerde üreme ve yaşam döngüleri; test"],["Paragraf hız çalışması","Hareket, işçi-havuz ve karışım problemleri","Atatürk ilke ve inkılapları","Coğrafi bölgeler ve bölgesel özellikler","Ölçme ve değerlendirme temel kavramları","Millî eğitim sistemi tekrar"]],
-['bio','Ekoloji, evrim ve çevre',["Ekolojinin temel kavramları ve ekosistem","Besin zinciri, besin ağı ve enerji akışı","Madde döngüleri ve ekolojik piramitler","Popülasyon ve komünite ekolojisi","Evrim, doğal seçilim ve adaptasyon","Biyolojik çeşitlilik, çevre sorunları ve genel test"],["Sözel mantık soru setleri","Kümeler ve fonksiyonlara giriş","Atatürk dönemi dış politika","Doğal afetler ve çevre sorunları","Ölçme araçları ve istatistik","Mevzuat soru çözümü"]],
-['yer','Yer bilimleri ve astronomi',["Yer bilimine giriş ve Dünya'nın katmanları","Mineraller, kayaçlar ve kayaç döngüsü","Levha tektoniği, dağ oluşumu ve yer şekilleri","Deprem, volkanizma ve jeolojik zamanlar","Güneş Sistemi, gezegenler ve Ay","Yıldızlar, galaksiler, evren ve astronomi genel testi"],["Karma Türkçe testleri","Temel geometri ve açılar","Çağdaş Türk ve dünya tarihi","Harita okuma ve grafik yorumlama","Sınıf yönetimi ve rehberlik temelleri","Karma sistem-mevzuat testleri"]],
-['fen','Fen eğitimi ve öğretim',["Bilimin doğası ve bilimsel bilginin özellikleri","Bilimsel süreç becerileri ve bilimsel araştırma","Fen öğretiminde strateji, yöntem ve teknikler","Laboratuvar güvenliği, deney tasarımı ve laboratuvar yaklaşımı","STEM, mühendislik tasarım ve disiplinlerarası öğrenme","Ölçme-değerlendirme, fen öğretim programı ve genel tekrar"],["Türkçe denemeleri ve yanlış analizi","Karma matematik testleri ve deneme","Tarih genel tekrar ve deneme","Coğrafya genel tekrar ve deneme","Eğitim bilimleri genel tekrar ve deneme","Mevzuat genel tekrar ve deneme"]]];
-const RV=[[new Date(2027,2,29),new Date(2027,3,4),'29 Mart – 4 Nisan','Fizik ve kimya tekrarları; formüller, kavramlar ve zorlanılan testler. AGS Türkçe-matematik eksikleri.'],
-[new Date(2027,3,5),new Date(2027,3,11),'5 – 11 Nisan','Biyoloji, hücre, kalıtım ve insan fizyolojisi tekrarı. AGS tarih-coğrafya tekrarları.'],
-[new Date(2027,3,12),new Date(2027,3,18),'12 – 18 Nisan','Bitki, ekoloji, yer bilimleri, astronomi ve fen eğitimi tekrarı. AGS eğitim ve mevzuat.'],
-[new Date(2027,3,19),new Date(2027,3,25),'19 – 25 Nisan','Her gün ÖABT branş testi ve AGS karma test; ayrıntılı yanlış analizi.'],
-[new Date(2027,3,26),new Date(2027,4,2),'26 Nisan – 2 Mayıs','Tam denemeler, süre yönetimi, yanlış defteri ve son eksikler.'],
-[new Date(2027,4,3),new Date(2027,4,8),'3 – 7 Mayıs','AGS son tekrarları; ÖABT için kısa ve hedefli tekrar.'],
+const SUB={fiz:'Fizik',kim:'Kimya',bio:'Biyoloji',yer:'Yer bilimi',fen:'Fen eğitimi',den:'Deneme'};
+// ---- Yeni program: Pzt–Per fen konusu, Cuma alan eğitimi, Cumartesi deneme + analiz ----
+const FIZ=["Fizik bilimi, ölçme, birimler ve vektörler","Doğrusal hareket ve hareket grafikleri","İki boyutta hareket: atışlar","Newton'un hareket yasaları","Sürtünme, tork ve denge","Basit makineler ve kütle merkezi","İş, güç ve enerji; enerjinin korunumu","İtme, momentum ve çarpışmalar","Çembersel hareket ve basit harmonik hareket","Kütle çekimi ve Kepler yasaları","Madde ve özellikleri; katı ve sıvı basıncı","Kaldırma kuvveti, gaz basıncı ve akışkanlar","Isı, sıcaklık, genleşme ve hâl değişimi","Elektrostatik: yük, Coulomb, elektrik alan ve potansiyel","Elektrik akımı, direnç, devreler ve sığaçlar","Manyetizma ve elektromanyetik indüksiyon","Dalgalar: yay, su ve ses dalgaları","Optik I: aydınlanma, gölge, yansıma ve aynalar","Optik II: kırılma, mercekler ve renk","Modern fizik: atom modelleri, fotoelektrik, görelilik"];
+const KIM=["Kimya bilimi, maddenin sınıflandırılması ve ayırma yöntemleri","Atom modelleri ve atomun yapısı","Kuantum sayıları, orbitaller ve elektron dizilimi","Periyodik sistem ve periyodik özellikler","Kimyasal bağlar: iyonik, kovalent, metalik","Molekül geometrisi, hibritleşme ve zayıf etkileşimler","Mol kavramı ve kimyasal hesaplamalar","Kimyasal tepkimeler, denkleştirme ve stokiyometri","Gazlar: gaz yasaları ve kinetik teori","Sıvılar, katılar, çözeltiler ve derişim birimleri","Koligatif özellikler ve çözünürlük","Kimyasal tepkimelerde enerji (termokimya)","Tepkime hızı ve kimyasal denge","Asit-baz dengesi, pH, tampon ve titrasyon","Çözünürlük dengesi, redoks ve elektrokimya","Organik kimya: hidrokarbonlar, fonksiyonel gruplar, polimerler"];
+const BIO=["Canlıların ortak özellikleri ve sınıflandırma","Canlılar âlemi: bakteri, arke, protista, mantar","Bitkiler ve hayvanlar âlemi; virüsler","Canlının temel bileşenleri: inorganik ve organik moleküller","Enzimler, vitaminler, nükleik asitler ve ATP","Hücre yapısı, organeller ve zardan madde geçişi","Hücre bölünmeleri: mitoz, mayoz ve üreme","Kalıtım: Mendel, eş baskınlık, kan grupları, eşeye bağlı kalıtım","DNA, RNA, protein sentezi ve biyoteknoloji","Fotosentez ve kemosentez","Hücresel solunum ve fermantasyon","Sindirim ve dolaşım sistemi; bağışıklık","Solunum ve boşaltım sistemi","Sinir sistemi ve duyu organları","Endokrin sistem ve destek-hareket sistemi","Üreme sistemi ve embriyonik gelişim","Bitki biyolojisi: dokular, taşıma ve bitki hormonları","Ekoloji: ekosistem, madde döngüleri ve enerji akışı","Popülasyon, komünite ve çevre sorunları","Evrim, adaptasyon ve biyolojik çeşitlilik"];
+const YER=["Dünya'nın yapısı, mineraller ve kayaçlar","Levha tektoniği, deprem ve volkanizma","Yer şekilleri, dış kuvvetler, jeolojik zamanlar ve fosiller","Atmosfer, hava olayları ve iklim","Güneş Sistemi; Dünya ve Ay'ın hareketleri, mevsimler","Yıldızlar, galaksiler ve evrenin oluşumu","Fen genel tekrar: fizik formül kampı + 40 soru","Fen genel tekrar: kimya ve biyoloji kritik konular + 40 soru"];
+const FEN=["Fen öğretim programı: vizyon, yapı ve kazanımlar","Bilimin doğası ve bilimsel bilginin özellikleri","Bilimsel süreç becerileri ve bilimsel araştırma","Öğrenme kuramları ve yapılandırmacı fen öğretimi","Kavram yanılgıları ve kavramsal değişim","Öğretim modelleri: 5E, 7E, TGA (POE), argümantasyon","Sorgulamaya, probleme ve projeye dayalı öğrenme","Laboratuvar yaklaşımları ve laboratuvar güvenliği","STEM ve mühendislik tasarım süreci","Sosyobilimsel konular; fen-teknoloji-toplum-çevre","Ölçme-değerlendirme ve alternatif değerlendirme","Kavram haritası, V diyagramı, analoji ve öğretim materyalleri","Alan eğitimi genel tekrar + 40 soru","Fizik genel tekrar ve karma test","Kimya genel tekrar ve karma test","Biyoloji genel tekrar ve karma test"];
+const TUR=["Sözcükte anlam","Cümlede anlam","Paragraf: ana düşünce ve yardımcı düşünce","Paragraf: anlatım biçimleri ve yapı","Ses bilgisi ve yazım kuralları","Noktalama işaretleri","Sözcük türleri I: isim, sıfat, zamir","Sözcük türleri II: zarf, edat, bağlaç, ünlem","Fiiller, ek fiil ve fiilimsiler","Cümlenin ögeleri","Cümle türleri","Anlatım bozuklukları","Sözel mantık I","Sözel mantık II","Paragraf hız çalışması ve karma test","Türkçe genel deneme ve analiz"];
+const MAT=["Temel kavramlar ve sayı kümeleri","Basamak kavramı, bölme-bölünebilme","EBOB-EKOK ve asal çarpanlar","Rasyonel ve ondalık sayılar","Üslü sayılar","Köklü sayılar","Denklemler, eşitsizlikler ve mutlak değer","Oran-orantı","Sayı ve kesir problemleri","Yaş, yüzde ve kâr-zarar problemleri","Hareket, işçi-havuz ve karışım problemleri","Kümeler ve fonksiyonlar","Permütasyon, kombinasyon ve olasılık","Sayısal mantık, tablo ve grafik yorumlama","Temel geometri: açılar, üçgenler, alan","Matematik genel deneme ve analiz"];
+const EGB=["Eğitimin temel kavramları","Eğitimin felsefi temelleri","Eğitimin sosyolojik temelleri","Gelişim psikolojisi: temel kavramlar ve ilkeler","Bilişsel gelişim: Piaget ve Vygotsky","Psikososyal ve ahlak gelişimi: Erikson, Kohlberg","Davranışçı öğrenme kuramları","Bilişsel ve sosyal öğrenme kuramları","Motivasyon ve öğrenmeyi etkileyen faktörler","Öğretim ilke ve yöntemleri","Öğretim strateji ve teknikleri","Program geliştirme","Ölçme ve değerlendirmenin temel kavramları","Ölçme araçlarının nitelikleri ve temel istatistik","Sınıf yönetimi","Rehberlik ve özel eğitim"];
+const EGB2=["Öğretim teknolojileri ve materyal tasarımı","Öğretmenlik mesleği ve meslek etiği","Türk eğitim tarihi","Eğitimin ekonomik ve hukuki temelleri","Bireysel farklılıklar ve zekâ kuramları","Eğitim bilimleri karma test (60 soru)","Eğitim bilimleri denemesi I","Eğitim bilimleri denemesi II"];
+const MEV=["Anayasa'da eğitim hakkı ve ödevi","1739 sayılı Millî Eğitim Temel Kanunu","Türk millî eğitim sisteminin yapısı ve teşkilatı","Öğretmenlik Meslek Kanunu","657 sayılı DMK: temel hükümler","Okul öncesi, ilk ve ortaöğretim yönetmelikleri","Ödül, disiplin ve öğrenci hakları","Mevzuat karma test ve tekrar"];
+const TAR=["İslamiyet öncesi ve ilk Türk-İslam devletleri","Türkiye Selçuklu Devleti ve beylikler","Osmanlı kuruluş ve yükselme","Osmanlı duraklama, gerileme ve ıslahatlar","I. Dünya Savaşı ve Millî Mücadele hazırlık","Kurtuluş Savaşı cepheleri ve antlaşmalar","Atatürk ilke ve inkılapları","Atatürk dönemi dış politika ve çağdaş tarih"];
+const COG=["Türkiye'nin coğrafi konumu","Türkiye'nin yer şekilleri","İklim ve bitki örtüsü","Su ve toprak kaynakları","Nüfus, göç ve yerleşme","Tarım, hayvancılık, madenler ve enerji","Sanayi, ulaşım, ticaret ve turizm","Coğrafi bölgeler ve çevre sorunları"];
+const SCI=[...FIZ.map(t=>['fiz',t]),...KIM.map(t=>['kim',t]),...BIO.map(t=>['bio',t]),...YER.map(t=>['yer',t])];
+const WT=['Fizik: ölçme ve hareket','Fizik: kuvvet ve denge','Fizik: enerji, momentum, çembersel hareket','Fizik: basınç, ısı ve elektrik','Fizik: manyetizma, dalgalar, optik, modern','Kimya: atom ve bağlar','Kimya: mol, tepkimeler ve hâller','Kimya: çözeltiler, enerji ve denge','Kimya: asit-baz, elektrokimya, organik','Biyoloji: canlılar ve moleküller','Biyoloji: hücre ve kalıtım','Biyoloji: metabolizma ve sistemler','Biyoloji: sistemler ve üreme','Biyoloji: bitki, ekoloji ve evrim','Yer bilimleri ve astronomi','Astronomi ve fen genel tekrar'];
+const SAT=w=>w<4?'Haftalık tarama testi: ÖABT 40 + AGS 40 soru (sınav süresiyle)':w<8?'ÖABT branş denemesi (50 soru) + AGS karma test (40 soru)':'Tam deneme: AGS + ÖABT, gerçek sınav süresiyle';
+const W=[];
+for(let w=0;w<16;w++){const o=[],os=[],a=[],as=[];
+ for(let d=0;d<4;d++){const s=SCI[w*4+d];o.push(s[1]);os.push(s[0])}
+ o.push(FEN[w]);os.push(w<12?'fen':['fen','fiz','kim','bio'][w-12]);o.push(SAT(w));os.push('den');
+ a.push(TUR[w],MAT[w],EGB[w],w%2?COG[w>>1]:TAR[w>>1],w%2?EGB2[w>>1]:MEV[w>>1],'Deneme analizi, yanlış defteri ve haftanın özet tekrarı');
+ as.push('Türkçe','Matematik','Eğitim Bilimleri',w%2?'Coğrafya':'Tarih',w%2?'Eğitim Bilimleri':'Mevzuat','Analiz ve tekrar');
+ W.push([SCI[w*4][0],WT[w],o,a,os,as])}
+const PLAN=[['09:00–11:00','ÖABT konu çalışması','2 sa'],['11:15–12:15','ÖABT soru: en az 30 soru','1 sa'],['12:15–12:45','Aralıklı tekrar (aşağıdaki 3 konu)','30 dk'],['14:00–15:30','AGS konu + 25 soru','1,5 sa'],['15:45–16:15','Günlük rutin: 15 paragraf + 10 problem','30 dk'],['16:15–16:45','Yanlışları deftere yaz, yarına hazırlık','30 dk']];
+const PLANS=[['09:30–12:30','Deneme (gerçek sınav süresiyle)','3 sa'],['14:00–16:00','Deneme analizi ve yanlış defteri','2 sa'],['16:15–17:15','Haftanın konularının özet tekrarı','1 sa']];
+const RV=[[new Date(2027,2,29),new Date(2027,3,4),'29 Mart – 4 Nisan','Fizik ve kimya hızlı tekrar (formül ve kavram kartları) + 2 tam deneme. AGS: Türkçe ve matematik eksikleri.'],
+[new Date(2027,3,5),new Date(2027,3,11),'5 – 11 Nisan','Biyoloji, yer bilimi ve alan eğitimi tekrarı + 2 tam deneme. AGS: eğitim bilimleri.'],
+[new Date(2027,3,12),new Date(2027,3,18),'12 – 18 Nisan','AGS kampı: tarih, coğrafya, mevzuat + 3 tam deneme. ÖABT: yanlış defterindeki konular.'],
+[new Date(2027,3,19),new Date(2027,3,25),'19 – 25 Nisan','Her gün bir deneme (ÖABT ve AGS dönüşümlü) + aynı gün ayrıntılı analiz.'],
+[new Date(2027,3,26),new Date(2027,4,2),'26 Nisan – 2 Mayıs','3 tam deneme sınav saatinde; yanlış defterinin tamamı; son eksikler.'],
+[new Date(2027,4,3),new Date(2027,4,8),'3 – 8 Mayıs','Hafif tekrar, formül kartları, uyku düzeni ve sınav saatine uyum. Yeni konu yok.'],
 [EXAM,EXAM,'9 Mayıs','Fen Bilimleri ÖABT sınavı. 🎯']];
 const Q=["Bugün çözdüğün her soru, sınav günü tanıdık bir yüz.","Yavaş ilerlemek, durmaktan iyidir.","Disiplin, motivasyonun bittiği yerde başlar.","Yanlışların, en iyi öğretmenlerin.","Bir konu bitti mi? Kendine bir çay ısmarla.","Küçük adımlar, büyük puanlar.","Bugün kendini dünden biraz daha ileri taşı.","Bilim merakla başlar, tekrarla kalıcı olur.","Öğretmen olacaksın; önce en iyi öğrenci ol.","Zor gün geçer, çalışılmış konu kalır."];
 const $=id=>document.getElementById(id);
@@ -280,13 +297,15 @@ function today(){
  const wi=Math.floor(diff(T,START)/7),di=diff(T,START)-wi*7,q=Q[diff(T,START)%Q.length+(diff(T,START)<0?Q.length:0)]||Q[0];
  let h='';
  if(wi>=0&&wi<16&&di<6){
-  const w=W[wi];h=`<div class="when"><span>Bugün · ${DN[di]}, ${fmt(T)}</span><span>${wi+1}. hafta</span></div><h3>${esc(SUB[w[0]])} – ${esc(w[1])}</h3>`+
-  task('o',`var(--${w[0]})`,'Fen Bilimleri ÖABT · ~3 saat',w[2][di],di==5?'Haftalık tekrar + en az 30 soruluk test; yanlış analizi':'Konu anlatımı + en az 15–20 soru')+
-  task('a','var(--ags)','AGS · '+AGS[di]+' · ~2 saat',w[3][di],di==5?'Pekiştirme + 25 soru + önceki yanlışlardan 10 soru':'Konu çalışması + en az 20 soru; yanlışları incele');
+  const w=W[wi],sat=di==5;h=`<div class="when"><span>Bugün · ${DN[di]}, ${fmt(T)}</span><span>${wi+1}. hafta · 6 saat</span></div><h3>${esc(w[1])}</h3>`+
+  task('o',`var(--${w[4][di]})`,sat?'Deneme günü · 3 saat':'ÖABT · '+SUB[w[4][di]]+' · 3,5 saat',w[2][di],sat?'Gerçek sınav süresiyle, telefonsuz ve aralıksız':'2 sa konu + 1 sa soru (en az 30) + 30 dk aralıklı tekrar')+
+  task('a','var(--ags)',sat?'Analiz ve tekrar · 3 saat':'AGS · '+w[5][di]+' · 2,5 saat',w[3][di],sat?'Her yanlışın nedenini yaz; haftanın konularını özetle':'1,5 sa konu + 25 soru · +30 dk rutin: 15 paragraf + 10 problem')+
+  `<details class="plan"><summary>Saat saat bugünün planı</summary><ol>${(sat?PLANS:PLAN).map(p=>`<li><span>${p[0]}</span>${p[1]}<em>${p[2]}</em></li>`).join('')}</ol></details>`+
+  (sat?'':`<div class="rev"><b>Aralıklı tekrar (10'ar dk):</b>${revisit(wi*6+di).map(r=>`<div><small>${r[0]}</small> ${esc(r[1])}</div>`).join('')||' <small>İlk gün, henüz tekrar edilecek konu yok.</small>'}</div>`);
  }else if(wi>=0&&wi<16){
   const m=missed().length;h=`<div class="when"><span>Bugün · Pazar, ${fmt(T)}</span></div><h3>Dinlenme günü 🌿</h3><p>Bu hafta kontrolü: ÖABT konuları, testler, AGS görevleri ve yanlış analizi.</p><p>${m?`Telafi edilecek <b>${m}</b> görevin var; istersen bugün kapat.`:'Eksik görevin yok, keyfini çıkar!'}</p>`;
  }else if(wi<0){
-  const w=W[0];h=`<div class="when"><span>Yarın başlıyoruz · ${fmt(START)}</span><span>1. hafta</span></div><h3>Fizik – ${esc(w[1])}</h3>
+  const w=W[0];h=`<div class="when"><span>Yarın başlıyoruz · ${fmt(START)}</span><span>1. hafta</span></div><h3>${esc(w[1])}</h3>
   <p><b>ÖABT:</b> ${esc(w[2][0])}<br><b>AGS · Türkçe:</b> ${esc(w[3][0])}</p><p>Kaynaklarını hazırla, masanı topla, iyi uyu. 💤</p>`;
  }else{
   const r=RV.find(r=>T>=r[0]&&T<=r[1]);
@@ -294,6 +313,11 @@ function today(){
  }
  $('today').innerHTML=h+`<div class="quote">“${esc(q)}”</div>`;
  $('today').querySelectorAll('input').forEach(b=>b.onchange=()=>{S.c[key(T)+b.dataset.t]=b.checked;save();renderAll()});
+}
+// aralıklı tekrar: 1 çalışma günü, ~1 hafta (5 gün) ve ~4 hafta (20 gün) önceki fen konuları
+function revisit(idx){
+ const days=[];for(let i=0;i<idx;i++){if(i%6<5)days.push(i)}
+ return [[1,'Dün:'],[5,'1 hafta önce:'],[20,'4 hafta önce:']].filter(([n])=>days.length>=n).map(([n,l])=>{const i=days[days.length-n];return [l,SUB[W[i/6|0][4][i%6]]+' – '+W[i/6|0][2][i%6]]});
 }
 function task(t,c,tag,b,s){const on=ck(T,t);return `<label class="task${on?' done':''}" style="--c:${c}"><input type="checkbox" data-t="${t}" ${on?'checked':''}><div><div class="tag">${tag}</div><b>${esc(b)}</b><span class="s">${s}</span></div></label>`}
 let sel=Math.min(15,Math.max(0,Math.floor(diff(T,START)/7)));
@@ -307,15 +331,15 @@ function week(){
  const w=W[sel],s=dateOf(sel,0);
  const rows=w[2].map((o,i)=>{const d=dateOf(sel,i),k=key(d),cur=k===key(T);
   return `<tr class="${cur?'cur':'gray'}"><td><b>${DN[i]}</b><small>${fmt(d)}${cur?' · bugün':''}</small></td>
-  <td><span class="sub" style="--c:var(--${w[0]})">${esc(SUB[w[0]])}</span><br>${esc(o)}<small>${i==5?'Haftalık tekrar + 30 soruluk test':'Konu + 15–20 soru'}</small><label><input type="checkbox" data-k="${k}o" ${ck(d,'o')?'checked':''}>Tamamlandı</label></td>
-  <td><span class="sub" style="--c:var(--ags)">${AGS[i]}</span><br>${esc(w[3][i])}<small>${i==5?'25 soru + 10 tekrar sorusu':'Konu + 20 soru; yanlışları incele'}</small><label><input type="checkbox" data-k="${k}a" ${ck(d,'a')?'checked':''}>Tamamlandı</label></td></tr>`}).join('');
- $('week').innerHTML=`<div class="wkhead" style="--c:var(--${w[0]})"><span class="pill">${esc(SUB[w[0]])}</span><h3 style="font-size:22px">${sel+1}. hafta · ${esc(w[1])}</h3><span style="color:var(--mut);font-size:14px;white-space:nowrap">${fmt(s)} – ${fmt(add(s,6))}</span></div>
+  <td><span class="sub" style="--c:var(--${w[4][i]})">${esc(SUB[w[4][i]])}</span><br>${esc(o)}<small>${i==5?'3 sa · sınav süresiyle':'3,5 sa · konu + 30 soru + tekrar'}</small><label><input type="checkbox" data-k="${k}o" ${ck(d,'o')?'checked':''}>Tamamlandı</label></td>
+  <td><span class="sub" style="--c:var(--ags)">${esc(w[5][i])}</span><br>${esc(w[3][i])}<small>${i==5?'3 sa · analiz + haftalık tekrar':'2,5 sa · konu + 25 soru + paragraf/problem'}</small><label><input type="checkbox" data-k="${k}a" ${ck(d,'a')?'checked':''}>Tamamlandı</label></td></tr>`}).join('');
+ $('week').innerHTML=`<div class="wkhead" style="--c:var(--${w[0]})"><span class="pill">${esc(SUB[w[0]])}</span><span class="pill" style="--c:var(--hero)">6 sa/gün · 36 sa/hafta</span><h3 style="font-size:22px">${sel+1}. hafta · ${esc(w[1])}</h3><span style="color:var(--mut);font-size:14px;white-space:nowrap">${fmt(s)} – ${fmt(add(s,6))}</span></div>
  <table class="stack"><thead><tr><th style="width:130px">Gün</th><th>Fen Bilimleri ÖABT</th><th>AGS</th></tr></thead><tbody>${rows}</tbody></table>
  <div class="sun">Pazar, ${fmt(add(s,6))}: dinlenme; gerekiyorsa eksik görevi telafi et.</div>`;
  $('week').querySelectorAll('input').forEach(b=>b.onchange=()=>{S.c[b.dataset.k]=b.checked;save();renderAll()});
 }
 function prog(){
- const g={};all.forEach(x=>{const s=W[x.w][0];g[s]=g[s]||[0,0];g[s][1]++;if(ck(x.d,'o'))g[s][0]++});
+ const g={};all.forEach(x=>{const s=W[x.w][4][x.i];g[s]=g[s]||[0,0];g[s][1]++;if(ck(x.d,'o'))g[s][0]++});
  let a=[0,0];all.forEach(x=>{a[1]++;if(ck(x.d,'a'))a[0]++});
  const rows=Object.keys(SUB).map(k=>[SUB[k],k,g[k]]).concat([['AGS','ags',a]]);
  $('prog').innerHTML=rows.map(([n,c,v])=>`<div class="row" style="--c:var(--${c})"><span>${n}</span><div class="meter"><i style="width:${v[0]/v[1]*100}%"></i></div><span>${Math.round(v[0]/v[1]*100)}%</span></div>`).join('');
@@ -377,7 +401,7 @@ function slog(){
 $('lprev').onclick=()=>{lw=add(lw,-7);slog()};
 $('lnext').onclick=()=>{if(+lw<+mon(T)){lw=add(lw,7);slog()}};
 {const wi=Math.floor(diff(T,START)/7),di=diff(T,START)-wi*7;const o=[];
- if(wi>=0&&wi<16&&di<6){o.push(SUB[W[wi][0]]+' – '+W[wi][2][di],AGS[di]+' – '+W[wi][3][di])}
+ if(wi>=0&&wi<16&&di<6){o.push(SUB[W[wi][4][di]]+' – '+W[wi][2][di],W[wi][5][di]+' – '+W[wi][3][di])}
  o.push('Deneme sınavı','Yanlış analizi','Genel tekrar');
  $('kopts').innerHTML=o.map(x=>`<option value="${esc(x)}">`).join('')}
 $('knote').oninput=()=>{if(S.k){S.k.n=$('knote').value;save()}};
