@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ÖABT Fen Ajandası</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging study companion; clear like a good planner
+   IDEA: a lab notebook agenda: each science gets its own coloured tab, like element tiles
+   PICTURE: giant countdown + today's card with the two tasks to tick
+   COLOUR and TYPE: deep lab-blue band, white paper, subject colours as tabs; Lexend + Inter
+   LAYOUT: hero band (countdown+today), week tabs + table, then tools: progress, pomodoro, denemeler, tekrar planı */
+:root{color-scheme:light dark;--bg:light-dark(#f6f8fc,#0b1422);--card:light-dark(#fff,#132036);--ink:light-dark(#14213a,#e8eef8);--mut:light-dark(#7b8698,#8794aa);--line:light-dark(#e3e8f1,#24324a);--hero:#10284f;--acc:#ffcc33;
+--fiz:#2f6fde;--kim:#ef7d22;--bio:#23a06a;--yer:#7b52d6;--fen:#0c9fa8;--ags:#d9437a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:Lexend,Inter,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:16px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:radial-gradient(circle at 85% 10%,#24539c 0,transparent 55%),var(--hero);color:#fff;position:relative;overflow:hidden}
+.hero svg.atom{position:absolute;right:-60px;top:-40px;width:420px;opacity:.13;pointer-events:none}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:clamp(20px,4vw,48px);align-items:stretch;position:relative}
+.hi{font-size:15px;opacity:.8;margin-bottom:6px}
+.big{font-size:clamp(84px,13vw,150px);color:var(--acc);font-weight:700;letter-spacing:-3px}
+.cd small{display:block;font-size:20px;font-family:Lexend;margin-top:6px}
+.bar{height:12px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden;margin:20px 0 6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),#ff8a3d);border-radius:9px;transition:width .8s}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.chip{background:rgba(255,255,255,.1);border-radius:99px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.today{background:var(--card);color:var(--ink);border-radius:20px;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.today .when{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-bottom:6px}
+.today h3{font-size:22px;margin-bottom:14px}
+.task{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:14px;background:light-dark(#f4f6fb,#0f1a2c);margin-top:10px;border-left:6px solid var(--c);cursor:pointer}
+.task.done{opacity:.6}.task.done b{text-decoration:line-through}
+.task input{width:26px;height:26px;margin-top:2px;accent-color:var(--c);flex:none;cursor:pointer}
+.tag{font-size:13px;font-weight:600;color:var(--c)}
+.task b{display:block;font-size:17px}.task span.s{color:var(--mut);font-size:14px}
+.quote{margin-top:16px;font-style:italic;color:var(--mut);font-size:15px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:14px}
+.tabs button{flex:none;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;min-height:44px;padding:4px 14px;font:600 15px Inter;cursor:pointer}
+.tabs button.on{background:var(--c);border-color:var(--c);color:#fff}
+.tabs button.now{box-shadow:0 0 0 3px var(--acc)}
+.wkhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.pill{background:var(--c);color:#fff;border-radius:8px;padding:4px 10px;font-weight:600;font-size:14px}
+table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+th{background:var(--hero);color:#fff;text-align:left;font-weight:600;font-size:14px;padding:12px}
+td{padding:12px;border-top:1px solid var(--line);vertical-align:top;font-size:15px}
+td small{display:block;color:var(--mut);font-size:13px}
+tr.gray td{color:var(--mut);background:light-dark(#f3f4f6,#101a29)}
+tr.gray td .sub{color:var(--mut)}
+tr.gray input{filter:grayscale(1)}
+tr.cur td{background:light-dark(#fff8dc,#2a2610);font-weight:500}
+tr.cur td:first-child{box-shadow:inset 6px 0 0 var(--acc)}
+.sub{font-weight:600;color:var(--c)}
+td label{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:13px;color:var(--mut);cursor:pointer}
+td input{width:22px;height:22px;accent-color:var(--fiz)}
+.sun{font-size:14px;color:var(--mut);margin-top:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.card h3{font-size:19px;margin-bottom:12px}
+.row{display:grid;grid-template-columns:90px minmax(0,1fr) 46px;gap:10px;align-items:center;font-size:14px;margin:8px 0}
+.meter{height:10px;background:var(--line);border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:var(--c)}
+.row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.pomo{font:700 64px Lexend;text-align:center;font-variant-numeric:tabular-nums}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.btn{min-height:44px;border:0;border-radius:12px;padding:0 18px;font:600 15px Inter;cursor:pointer;background:var(--hero);color:#fff}
+.btn.alt{background:var(--line);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px;align-items:end}
+form label{font-size:13px;color:var(--mut)}
+form input{width:100%;font-size:16px;padding:9px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.fig{position:relative;min-height:200px;margin-top:14px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.miss li{margin:4px 0;font-size:14px}.miss{padding-left:18px;max-height:220px;overflow:auto}
+.rv td:first-child{white-space:nowrap;font-weight:600}
+.rules li{margin:6px 0}
+.streak{font:700 44px Lexend;color:var(--kim)}
+footer{color:var(--mut);font-size:13px;text-align:center}
+.scroll{overflow-x:auto}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6em;font-weight:600;color:var(--mut)}.stack td:empty{display:none}form{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header class="band hero"><div class="wrap">
+<svg class="atom" viewBox="0 0 200 200" fill="none" stroke="#fff" stroke-width="3"><ellipse cx="100" cy="100" rx="90" ry="32"/><ellipse cx="100" cy="100" rx="90" ry="32" transform="rotate(60 100 100)"/><ellipse cx="100" cy="100" rx="90" ry="32" transform="rotate(120 100 100)"/><circle cx="100" cy="100" r="12" fill="#fff"/></svg>
+<div class="top">
+ <div class="cd">
+  <div class="hi">2027 AGS + Fen Bilimleri ÖABT · 9 Mayıs 2027</div>
+  <div class="big" id="days">–</div><small id="dlabel">gün kaldı</small>
+  <div class="bar"><i id="pbar" style="width:0"></i></div>
+  <div style="font-size:14px;opacity:.85" id="ptext"></div>
+  <div class="chips" id="chips"></div>
+ </div>
+ <div class="today" id="today"></div>
+</div></div></header>
+
+<main>
+<section class="band" id="ajanda"><div class="wrap">
+<h2>16 haftalık ajanda</h2>
+<div class="tabs" id="tabs"></div>
+<div id="week"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid3">
+ <div class="card"><h3>Derslere göre ilerleme</h3><div id="prog"></div></div>
+ <div class="card"><h3>Odak sayacı</h3>
+  <div style="text-align:center;color:var(--mut);font-size:14px" id="pmode">Çalışma · 25 dk</div>
+  <div class="pomo" id="ptime">25:00</div>
+  <div class="btns"><button class="btn" id="pstart">Başlat</button><button class="btn alt" id="pskip">Mola / Çalışma</button><button class="btn alt" id="preset">Sıfırla</button></div>
+  <div style="text-align:center;color:var(--mut);font-size:14px;margin-top:10px">Bugün tamamlanan: <b id="pcount">0</b> pomodoro</div>
+ </div>
+ <div class="card"><h3>Devam serisi</h3><div class="streak" id="streak">0 gün</div>
+  <div style="color:var(--mut);font-size:14px">İki görevini de bitirdiğin ardışık gün sayısı. Pazarlar seriyi bozmaz.</div>
+  <h3 style="margin-top:16px;font-size:16px">Telafi edilecekler</h3><ul class="miss" id="miss"></ul>
+ </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap card">
+<h2 style="font-size:24px">Deneme netlerim</h2>
+<form id="df"><div><label for="dd">Tarih</label><input type="date" id="dd" required></div>
+<div><label for="dn">ÖABT net</label><input type="number" id="dn" step="0.25" min="0" max="75"></div>
+<div><label for="da">AGS net</label><input type="number" id="da" step="0.25" min="0" max="80"></div>
+<button class="btn">Ekle</button></form>
+<div class="fig"><svg id="chart"></svg></div>
+<div id="dlist" style="font-size:14px;color:var(--mut);margin-top:8px"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid3" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+<div><h2>Nisan: sınav öncesi tekrar</h2>
+<table class="stack rv"><thead><tr><th>Tarih</th><th>Hedef</th></tr></thead><tbody id="rv"></tbody></table></div>
+<div class="card"><h3>Çalışma kuralları</h3><ul class="rules">
+<li>Video izlemek tek başına çalışma değildir; aynı gün soru çöz.</li>
+<li>Yanlışın nedenini öğrenmeden konuyu kapatma.</li>
+<li>Hedef yetişmezse aceleye getirme; telafi et.</li>
+<li>Bir gün aksarsa bırakma; Pazar'ı telafiye kullan.</li>
+<li>2027 ÖSYM kılavuzu çıkınca kapsamı karşılaştır.</li></ul>
+<p style="font-size:14px;color:var(--mut)">Günde ≈5 saat: 3 saat ÖABT (2 konu + 1 soru), 2 saat AGS.</p></div>
+</div></section>
+</main>
+<footer class="band">İşaretlerin bu cihazın tarayıcısında saklanır. Başarılar! 🍀</footer>
+
+<script>
+{
+const START=new Date(2026,11,7),EXAM=new Date(2027,4,9);
+const DN=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const AGS=['Türkçe','Matematik','Tarih','Coğrafya','Eğitim Bilimleri','Sistem / Mevzuat'];
+const SUB={fiz:'Fizik',kim:'Kimya',bio:'Biyoloji',yer:'Yer bilimi',fen:'Fen eğitimi'};
+const W=[
+['fiz','Temel kavramlar ve hareket',["Fizik biliminin tanımı, alt dalları ve bilimsel yöntem","Ölçme, fiziksel nicelikler ve SI birim sistemi","Temel ve türetilmiş büyüklükler; birim dönüşümleri","Skaler-vektörel büyüklükler ve vektör işlemleri","Konum, alınan yol, yer değiştirme, sürat ve hız","İvme, düzgün doğrusal hareket ve hareket grafikleri"],["Sözcükte anlam","Temel kavramlar ve sayı kümeleri","İslamiyet öncesi Türk tarihi","Türkiye'nin matematik ve özel konumu","Eğitimin temel kavramları ve amaçları","Türk eğitim sisteminin genel yapısı"]],
+['fiz','Kuvvet, hareket ve enerji',["Kuvvet çeşitleri ve bileşke kuvvet","Newton'un hareket yasaları ve eylemsizlik","Serbest cisim diyagramları, sürtünme ve denge","İş, enerji ve güç","Enerjinin korunumu ve mekanik enerji","Momentum, itme ve momentumun korunumu"],["Cümlede anlam","Basamak kavramı ve çözümleme","İlk Türk devletlerinde kültür ve uygarlık","Türkiye'nin yer şekilleri ve jeolojik yapı","Eğitim felsefesi ve eğitim akımları","Millî eğitimin amaç ve temel ilkeleri"]],
+['fiz','Mekanik, basınç ve ısı',["Düzgün çembersel hareket ve merkezcil kuvvet","Kütle çekimi ve Kepler yasalarına giriş","Basınç, sıvı basıncı ve açık hava basıncı","Kaldırma kuvveti ve yüzme-batma","Isı, sıcaklık, öz ısı ve ısıl denge","Hâl değişimi, genleşme ve gaz yasaları"],["Paragrafta ana düşünce ve yardımcı düşünce","Bölme-bölünebilme","İlk Türk-İslam devletleri","Dağlar, ovalar ve platolar","Eğitimin toplumsal, ekonomik ve politik temelleri","Eğitim sisteminin örgütlenmesi"]],
+['fiz','Dalgalar, optik, elektrik ve modern fizik',["Dalga kavramı, dalga türleri ve temel büyüklükler","Yay, su ve ses dalgaları","Işık, yansıma, aynalar ve görüntü","Kırılma, mercekler ve optik araçlar","Elektrik yükü, elektrik alan, akım, direnç ve devreler","Manyetizma, elektromanyetik indüksiyon ve modern fizik; genel test"],["Paragrafta yapı ve anlatım biçimleri","EBOB-EKOK","Türkiye Selçuklu ve Anadolu beylikleri","İklim elemanları ve Türkiye iklimi","Gelişim psikolojisine giriş","Bakanlık ve taşra teşkilatının genel yapısı"]],
+['kim','Atom ve periyodik sistem',["Kimyanın temel kavramları, madde ve özellikleri","Atomun yapısı ve atom modelleri","Atom numarası, kütle numarası, izotop ve iyon","Elektron dizilimi ve orbitallerin temelleri","Periyodik sistemin yapısı ve elementlerin sınıflandırılması","Periyodik özellikler ve kimyasal türler arası etkileşimlere giriş"],["Sözel mantık ve muhakeme","Rasyonel sayılar ve sıralama","Osmanlı kuruluş ve yükselme","Akarsular, göller ve yer altı suları","Gelişim ilkeleri ve gelişim dönemleri","Öğretmenlik mesleğinin temel çerçevesi"]],
+['kim','Kimyasal bağlar ve maddenin hâlleri',["İyonik bağ ve iyonik bileşikler","Kovalent bağ, Lewis yapıları ve molekül geometrisi","Metalik bağ ve zayıf etkileşimler","Katılar ve kristal yapılar","Sıvılar, buhar basıncı ve hâl değişimleri","Gazlar ve temel gaz yasaları; haftalık test"],["Ses bilgisi ve yazım kuralları","Üslü sayılar","Osmanlı kültür ve medeniyet","Toprak ve bitki örtüsü","Öğrenme psikolojisine giriş","Öğretmen hak, görev ve sorumlulukları"]],
+['kim','Mol, çözeltiler ve tepkimeler',["Mol kavramı ve Avogadro sayısı","Kimyasal formüller ve bileşiklerde hesaplamalar","Kimyasal tepkimeler ve denkleştirme","Stokiyometri ve kimyasal hesaplamalar","Çözeltiler, çözünme ve derişim birimleri","Çözünürlük ve çözelti hesaplamaları; test"],["Noktalama işaretleri","Köklü sayılar","Osmanlı duraklama ve gerileme","Nüfus özellikleri ve nüfus politikaları","Davranışçı öğrenme yaklaşımları","Eğitim kurumlarının işleyişi"]],
+['kim','Denge, asit-baz, redoks ve organik',["Tepkime hızı ve etkileyen faktörler","Kimyasal denge ve dengeye etki eden faktörler","Asitler, bazlar, pH ve nötrleşme","Çözünürlük dengesi ve ortak iyon etkisi","Yükseltgenme-indirgenme, elektrokimya ve elektroliz","Organik kimyaya giriş, hidrokarbonlar, fonksiyonel gruplar ve polimerler; kimya genel testi"],["Sözcük türleri","Mutlak değer ve eşitsizlik","Osmanlı dağılma dönemi ve ıslahatlar","Göç, yerleşme ve şehirleşme","Bilişsel ve yapılandırmacı öğrenme","Eğitimde etik ve mesleki sorumluluk"]],
+['bio','Canlıların temel bileşenleri ve hücre',["Canlıların ortak özellikleri ve biyolojik organizasyon","İnorganik bileşikler: su, mineraller, asitler ve bazlar","Organik bileşikler: karbonhidrat, yağ ve protein","Enzimler, vitaminler, ATP ve nükleik asitler","Hücre teorisi, prokaryot ve ökaryot hücre","Hücre organelleri, zar yapısı ve madde geçişleri"],["Fiiller ve fiilimsiler","Birinci derece denklemler","19. yüzyıl Osmanlı ve fikir akımları","Tarım ve hayvancılık","Öğretim ilke ve yöntemleri","İlgili temel kanunların ana çerçevesi"]],
+['bio','Hücre bölünmeleri, üreme ve kalıtım',["Hücre döngüsü ve mitoz bölünme","Mayoz bölünme ve eşeyli üreme","Mendel genetiği ve kalıtım ilkeleri","Monohibrit-dihibrit çaprazlamalar ve kalıtım problemleri","DNA, RNA ve replikasyon","Protein sentezi, genetik şifre ve biyoteknolojiye giriş"],["Cümlenin ögeleri","Oran-orantı","I. Dünya Savaşı ve Mondros","Madenler ve enerji kaynakları","Öğretim strateji, yöntem ve teknikleri","Öğretmenlik mesleğine ilişkin mevzuat"]],
+['bio','İnsan fizyolojisi I',["Sindirim sistemine giriş ve sindirim çeşitleri","İnsanda sindirim sistemi, organlar ve enzimler","Dolaşım sistemi, kan ve kan grupları","Kalbin yapısı, damarlar ve dolaşım çeşitleri","Solunum sistemi ve gaz alışverişi","Boşaltım sistemi, böbrek ve homeostazi; test"],["Cümle türleri ve anlatım bozuklukları","Sayı ve kesir problemleri","Millî Mücadele hazırlık dönemi","Sanayi ve ticaret","Öğretim materyalleri ve teknoloji","Eğitim ve öğretimle ilgili yönetmelik başlıkları"]],
+['bio','İnsan fizyolojisi II',["Sinir sistemine giriş: nöron, impuls ve sinaps","Merkezî sinir sistemi: beyin ve omurilik","Çevresel sinir sistemi, refleks ve otonom sinir sistemi","Endokrin sistem ve hormonlar","Duyu organları","Destek-hareket ve üreme sistemleri; genel test"],["Dil bilgisi genel tekrar","Yaş, yüzde ve kâr-zarar problemleri","Kurtuluş Savaşı cepheleri ve antlaşmalar","Ulaşım, turizm ve hizmet sektörü","Program geliştirme temel kavramları","Mevzuat kavramları ve uygulama örnekleri"]],
+['bio','Bitki biyolojisi',["Bitkisel dokular ve bitki organları","Bitkilerde su ve mineral taşınması","Fotosentez ve etkileyen faktörler","Hücresel solunum ve enerji dönüşümleri","Bitkilerde büyüme, gelişme ve bitki hormonları","Bitkilerde üreme ve yaşam döngüleri; test"],["Paragraf hız çalışması","Hareket, işçi-havuz ve karışım problemleri","Atatürk ilke ve inkılapları","Coğrafi bölgeler ve bölgesel özellikler","Ölçme ve değerlendirme temel kavramları","Millî eğitim sistemi tekrar"]],
+['bio','Ekoloji, evrim ve çevre',["Ekolojinin temel kavramları ve ekosistem","Besin zinciri, besin ağı ve enerji akışı","Madde döngüleri ve ekolojik piramitler","Popülasyon ve komünite ekolojisi","Evrim, doğal seçilim ve adaptasyon","Biyolojik çeşitlilik, çevre sorunları ve genel test"],["Sözel mantık soru setleri","Kümeler ve fonksiyonlara giriş","Atatürk dönemi dış politika","Doğal afetler ve çevre sorunları","Ölçme araçları ve istatistik","Mevzuat soru çözümü"]],
+['yer','Yer bilimleri ve astronomi',["Yer bilimine giriş ve Dünya'nın katmanları","Mineraller, kayaçlar ve kayaç döngüsü","Levha tektoniği, dağ oluşumu ve yer şekilleri","Deprem, volkanizma ve jeolojik zamanlar","Güneş Sistemi, gezegenler ve Ay","Yıldızlar, galaksiler, evren ve astronomi genel testi"],["Karma Türkçe testleri","Temel geometri ve açılar","Çağdaş Türk ve dünya tarihi","Harita okuma ve grafik yorumlama","Sınıf yönetimi ve rehberlik temelleri","Karma sistem-mevzuat testleri"]],
+['fen','Fen eğitimi ve öğretim',["Bilimin doğası ve bilimsel bilginin özellikleri","Bilimsel süreç becerileri ve bilimsel araştırma","Fen öğretiminde strateji, yöntem ve teknikler","Laboratuvar güvenliği, deney tasarımı ve laboratuvar yaklaşımı","STEM, mühendislik tasarım ve disiplinlerarası öğrenme","Ölçme-değerlendirme, fen öğretim programı ve genel tekrar"],["Türkçe denemeleri ve yanlış analizi","Karma matematik testleri ve deneme","Tarih genel tekrar ve deneme","Coğrafya genel tekrar ve deneme","Eğitim bilimleri genel tekrar ve deneme","Mevzuat genel tekrar ve deneme"]]];
+const RV=[[new Date(2027,2,29),new Date(2027,3,4),'29 Mart – 4 Nisan','Fizik ve kimya tekrarları; formüller, kavramlar ve zorlanılan testler. AGS Türkçe-matematik eksikleri.'],
+[new Date(2027,3,5),new Date(2027,3,11),'5 – 11 Nisan','Biyoloji, hücre, kalıtım ve insan fizyolojisi tekrarı. AGS tarih-coğrafya tekrarları.'],
+[new Date(2027,3,12),new Date(2027,3,18),'12 – 18 Nisan','Bitki, ekoloji, yer bilimleri, astronomi ve fen eğitimi tekrarı. AGS eğitim ve mevzuat.'],
+[new Date(2027,3,19),new Date(2027,3,25),'19 – 25 Nisan','Her gün ÖABT branş testi ve AGS karma test; ayrıntılı yanlış analizi.'],
+[new Date(2027,3,26),new Date(2027,4,2),'26 Nisan – 2 Mayıs','Tam denemeler, süre yönetimi, yanlış defteri ve son eksikler.'],
+[new Date(2027,4,3),new Date(2027,4,8),'3 – 7 Mayıs','AGS son tekrarları; ÖABT için kısa ve hedefli tekrar.'],
+[EXAM,EXAM,'9 Mayıs','Fen Bilimleri ÖABT sınavı. 🎯']];
+const Q=["Bugün çözdüğün her soru, sınav günü tanıdık bir yüz.","Yavaş ilerlemek, durmaktan iyidir.","Disiplin, motivasyonun bittiği yerde başlar.","Yanlışların, en iyi öğretmenlerin.","Bir konu bitti mi? Kendine bir çay ısmarla.","Küçük adımlar, büyük puanlar.","Bugün kendini dünden biraz daha ileri taşı.","Bilim merakla başlar, tekrarla kalıcı olur.","Öğretmen olacaksın; önce en iyi öğrenci ol.","Zor gün geçer, çalışılmış konu kalır."];
+const $=id=>document.getElementById(id);
+let S={};try{S=JSON.parse(localStorage.getItem('oabt')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('oabt',JSON.stringify(S))}catch(e){}};
+S.c=S.c||{};S.d=S.d||[];S.p=S.p||{};
+const now=new Date(),T=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+const DAY=864e5,diff=(a,b)=>Math.round((a-b)/DAY);
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const fmt=d=>d.toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
+const dateOf=(w,i)=>add(START,w*7+i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ck=(d,t)=>!!S.c[key(d)+t];
+const all=[];W.forEach((w,wi)=>w[2].forEach((_,i)=>all.push({w:wi,i,d:dateOf(wi,i)})));
+
+function header(){
+ const left=diff(EXAM,T),tot=diff(EXAM,START),gone=Math.max(0,Math.min(tot,diff(T,START)));
+ $('days').textContent=Math.max(0,left);
+ $('dlabel').textContent=left>0?'gün kaldı · Fen Bilimleri ÖABT':left===0?'Bugün sınav günü! Başarılar 💪':'Sınav tamamlandı 🎓';
+ $('pbar').style.width=(gone/tot*100)+'%';
+ const done=all.filter(x=>ck(x.d,'o')&&ck(x.d,'a')).length;
+ $('ptext').textContent=`Yolun %${Math.round(gone/tot*100)}'i geride · ${done}/${all.length} çalışma günü tamamlandı`;
+ const wl=Math.ceil(Math.max(0,left)/7),wkNow=Math.floor(diff(T,START)/7);
+ $('chips').innerHTML=[`📅 ${T.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}`,`⏳ ${wl} hafta`,wkNow>=0&&wkNow<16?`📘 ${wkNow+1}. hafta`:wkNow<0?'🚀 Program yarın başlıyor':'🔁 Tekrar dönemi'].map(c=>`<span class="chip">${c}</span>`).join('');
+}
+function today(){
+ const wi=Math.floor(diff(T,START)/7),di=diff(T,START)-wi*7,q=Q[diff(T,START)%Q.length+(diff(T,START)<0?Q.length:0)]||Q[0];
+ let h='';
+ if(wi>=0&&wi<16&&di<6){
+  const w=W[wi];h=`<div class="when"><span>Bugün · ${DN[di]}, ${fmt(T)}</span><span>${wi+1}. hafta</span></div><h3>${esc(SUB[w[0]])} – ${esc(w[1])}</h3>`+
+  task('o',`var(--${w[0]})`,'Fen Bilimleri ÖABT · ~3 saat',w[2][di],di==5?'Haftalık tekrar + en az 30 soruluk test; yanlış analizi':'Konu anlatımı + en az 15–20 soru')+
+  task('a','var(--ags)','AGS · '+AGS[di]+' · ~2 saat',w[3][di],di==5?'Pekiştirme + 25 soru + önceki yanlışlardan 10 soru':'Konu çalışması + en az 20 soru; yanlışları incele');
+ }else if(wi>=0&&wi<16){
+  const m=missed().length;h=`<div class="when"><span>Bugün · Pazar, ${fmt(T)}</span></div><h3>Dinlenme günü 🌿</h3><p>Bu hafta kontrolü: ÖABT konuları, testler, AGS görevleri ve yanlış analizi.</p><p>${m?`Telafi edilecek <b>${m}</b> görevin var; istersen bugün kapat.`:'Eksik görevin yok, keyfini çıkar!'}</p>`;
+ }else if(wi<0){
+  const w=W[0];h=`<div class="when"><span>Yarın başlıyoruz · ${fmt(START)}</span><span>1. hafta</span></div><h3>Fizik – ${esc(w[1])}</h3>
+  <p><b>ÖABT:</b> ${esc(w[2][0])}<br><b>AGS · Türkçe:</b> ${esc(w[3][0])}</p><p>Kaynaklarını hazırla, masanı topla, iyi uyu. 💤</p>`;
+ }else{
+  const r=RV.find(r=>T>=r[0]&&T<=r[1]);
+  h=`<div class="when"><span>Bugün · ${fmt(T)}</span></div><h3>${r?'Tekrar dönemi':'Program tamamlandı 🎉'}</h3><p>${r?esc(r[3]):'Sınavı geride bıraktın. Gurur duy!'}</p>`;
+ }
+ $('today').innerHTML=h+`<div class="quote">“${esc(q)}”</div>`;
+ $('today').querySelectorAll('input').forEach(b=>b.onchange=()=>{S.c[key(T)+b.dataset.t]=b.checked;save();renderAll()});
+}
+function task(t,c,tag,b,s){const on=ck(T,t);return `<label class="task${on?' done':''}" style="--c:${c}"><input type="checkbox" data-t="${t}" ${on?'checked':''}><div><div class="tag">${tag}</div><b>${esc(b)}</b><span class="s">${s}</span></div></label>`}
+let sel=Math.min(15,Math.max(0,Math.floor(diff(T,START)/7)));
+function tabs(){
+ const cur=Math.floor(diff(T,START)/7);
+ $('tabs').innerHTML=W.map((w,i)=>`<button style="--c:var(--${w[0]})" class="${i===sel?'on':''} ${i===cur?'now':''}" data-w="${i}">${i+1}. hafta</button>`).join('');
+ $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{sel=+b.dataset.w;renderAll()});
+ const on=$('tabs').querySelector('.on');if(on)on.scrollIntoView({block:'nearest',inline:'center'});
+}
+function week(){
+ const w=W[sel],s=dateOf(sel,0);
+ const rows=w[2].map((o,i)=>{const d=dateOf(sel,i),k=key(d),cur=k===key(T);
+  return `<tr class="${cur?'cur':'gray'}"><td><b>${DN[i]}</b><small>${fmt(d)}${cur?' · bugün':''}</small></td>
+  <td><span class="sub" style="--c:var(--${w[0]})">${esc(SUB[w[0]])}</span><br>${esc(o)}<small>${i==5?'Haftalık tekrar + 30 soruluk test':'Konu + 15–20 soru'}</small><label><input type="checkbox" data-k="${k}o" ${ck(d,'o')?'checked':''}>Tamamlandı</label></td>
+  <td><span class="sub" style="--c:var(--ags)">${AGS[i]}</span><br>${esc(w[3][i])}<small>${i==5?'25 soru + 10 tekrar sorusu':'Konu + 20 soru; yanlışları incele'}</small><label><input type="checkbox" data-k="${k}a" ${ck(d,'a')?'checked':''}>Tamamlandı</label></td></tr>`}).join('');
+ $('week').innerHTML=`<div class="wkhead" style="--c:var(--${w[0]})"><span class="pill">${esc(SUB[w[0]])}</span><h3 style="font-size:22px">${sel+1}. hafta · ${esc(w[1])}</h3><span style="color:var(--mut);font-size:14px;white-space:nowrap">${fmt(s)} – ${fmt(add(s,6))}</span></div>
+ <table class="stack"><thead><tr><th style="width:130px">Gün</th><th>Fen Bilimleri ÖABT</th><th>AGS</th></tr></thead><tbody>${rows}</tbody></table>
+ <div class="sun">Pazar, ${fmt(add(s,6))}: dinlenme; gerekiyorsa eksik görevi telafi et.</div>`;
+ $('week').querySelectorAll('input').forEach(b=>b.onchange=()=>{S.c[b.dataset.k]=b.checked;save();renderAll()});
+}
+function prog(){
+ const g={};all.forEach(x=>{const s=W[x.w][0];g[s]=g[s]||[0,0];g[s][1]++;if(ck(x.d,'o'))g[s][0]++});
+ let a=[0,0];all.forEach(x=>{a[1]++;if(ck(x.d,'a'))a[0]++});
+ const rows=Object.keys(SUB).map(k=>[SUB[k],k,g[k]]).concat([['AGS','ags',a]]);
+ $('prog').innerHTML=rows.map(([n,c,v])=>`<div class="row" style="--c:var(--${c})"><span>${n}</span><div class="meter"><i style="width:${v[0]/v[1]*100}%"></i></div><span>${Math.round(v[0]/v[1]*100)}%</span></div>`).join('');
+}
+function missed(){const m=[];all.forEach(x=>{if(x.d<T){if(!ck(x.d,'o'))m.push([x,'ÖABT',W[x.w][2][x.i]]);if(!ck(x.d,'a'))m.push([x,'AGS',W[x.w][3][x.i]])}});return m}
+function streak(){
+ let d=T,n=0;const ok=d=>ck(d,'o')&&ck(d,'a');
+ if(!ok(d))d=add(d,-1);
+ while(d>=START){if(d.getDay()===0){d=add(d,-1);continue}if(!ok(d))break;n++;d=add(d,-1)}
+ $('streak').textContent=n+' gün 🔥';
+ const m=missed();
+ $('miss').innerHTML=m.length?m.slice(-12).reverse().map(([x,t,s])=>`<li><b>${fmt(x.d)}</b> · ${t}: ${esc(s)}</li>`).join(''):'<li style="list-style:none;margin-left:-18px">Hiç eksik yok, harika gidiyorsun! ✨</li>';
+}
+function deneme(){
+ const d=S.d.slice().sort((a,b)=>a.t<b.t?-1:1),s=$('chart');
+ $('dlist').innerHTML=d.length?d.map((x,i)=>`<span class="chip" style="background:var(--line);display:inline-block;margin:3px">${esc(x.t)} · ÖABT ${x.o??'–'} · AGS ${x.a??'–'} <button data-i="${i}" aria-label="Sil" style="border:0;background:none;color:var(--mut);cursor:pointer">✕</button></span>`).join(''):'Henüz deneme yok. İlk denemeni girince gelişim çizgin burada belirecek.';
+ $('dlist').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.d.splice(S.d.indexOf(d[+b.dataset.i]),1);save();deneme()});
+ const draw=()=>{const Wd=s.clientWidth,H=s.clientHeight,p=34;
+  if(!d.length){s.innerHTML='';return}
+  const mx=Math.max(20,...d.map(x=>Math.max(x.o||0,x.a||0)))*1.1,X=i=>p+(d.length<2?(Wd-2*p)/2:i*(Wd-2*p)/(d.length-1)),Y=v=>H-24-v/mx*(H-40);
+  let g='';[0,.5,1].forEach(f=>{const v=Math.round(mx*f);g+=`<line x1="${p}" x2="${Wd-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="4" y="${Y(v)+4}" font-size="12" fill="var(--mut)">${v}</text>`});
+  [['o','var(--fiz)','ÖABT'],['a','var(--ags)','AGS']].forEach(([k,c,n],j)=>{const pts=d.map((x,i)=>x[k]!=null?[X(i),Y(x[k]),x[k]]:null).filter(Boolean);
+   if(pts.length>1)g+=`<polyline fill="none" stroke="${c}" stroke-width="3" points="${pts.map(q=>q[0]+','+q[1]).join(' ')}"/>`;
+   pts.forEach(q=>g+=`<circle cx="${q[0]}" cy="${q[1]}" r="5" fill="${c}"/><text x="${q[0]}" y="${q[1]-10}" font-size="12" text-anchor="middle" fill="${c}">${q[2]}</text>`);
+   g+=`<circle cx="${Wd-120+j*60}" cy="10" r="5" fill="${c}"/><text x="${Wd-112+j*60}" y="14" font-size="12" fill="var(--ink)">${n}</text>`});
+  if(Wd>420)d.forEach((x,i)=>g+=`<text x="${X(i)}" y="${H-4}" font-size="11" text-anchor="middle" fill="var(--mut)">${esc(x.t.slice(5).split('-').reverse().join('.'))}</text>`);
+  s.innerHTML=g};
+ draw();if(!window._ro){window._ro=new ResizeObserver(()=>deneme._d());window._ro.observe(s)}deneme._d=draw;
+}
+$('dd').value=key(T);
+$('df').onsubmit=e=>{e.preventDefault();const n=v=>v===''?null:+v;S.d.push({t:$('dd').value,o:n($('dn').value),a:n($('da').value)});save();$('dn').value=$('da').value='';deneme()};
+$('rv').innerHTML=RV.map(r=>{const cur=T>=r[0]&&T<=r[1];return `<tr class="${cur?'cur':'gray'}"><td>${r[2]}</td><td>${esc(r[3])}</td></tr>`}).join('');
+// pomodoro
+let work=true,left=1500,tm=null;const pk=key(T);
+const pshow=()=>{$('ptime').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('pmode').textContent=work?'Çalışma · 25 dk':'Mola · 5 dk';$('pcount').textContent=S.p[pk]||0;$('pstart').textContent=tm?'Duraklat':'Başlat'};
+const beep=()=>{try{const a=new AudioContext(),o=a.createOscillator();o.frequency.value=660;o.connect(a.destination);o.start();o.stop(a.currentTime+.4)}catch(e){}};
+$('pstart').onclick=()=>{if(tm){clearInterval(tm);tm=null}else tm=setInterval(()=>{if(--left<=0){if(work){S.p[pk]=(S.p[pk]||0)+1;save()}beep();work=!work;left=work?1500:300}pshow()},1000);pshow()};
+$('pskip').onclick=()=>{work=!work;left=work?1500:300;pshow()};
+$('preset').onclick=()=>{clearInterval(tm);tm=null;work=true;left=1500;pshow()};
+function renderAll(){header();today();tabs();week();prog();streak()}
+renderAll();deneme();pshow();
+}
+</script>
+</body>
+</html>
