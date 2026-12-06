@@ -245,6 +245,13 @@ footer{color:var(--mut);font-size:13px;text-align:center}
 <li>Hedef: günde ≈80 soru, haftada ≈450 soru + 1 deneme. İlk 300 için deneme hedefi ÖABT 40+/50 net.</li></ul></div>
 </div></section>
 </main>
+<section class="band" style="padding-top:0"><div class="wrap card">
+<h2 style="font-size:24px">Verilerim ve yedek</h2>
+<p id="stat" style="font-size:14px;margin:0 0 10px"></p>
+<p style="font-size:14px;color:var(--mut);margin:0 0 12px">Çalışma saatlerin, işaretlerin ve denemelerin bu telefonda saklanır. Haftada bir <b>Yedek al</b>'a bas ve dosyayı sakla (iCloud Drive, Notlar veya WhatsApp'ta kendine). Telefon değişirse ya da bir şey silinirse <b>Yedekten yükle</b> ile hepsi geri gelir.</p>
+<div class="btns" style="justify-content:flex-start"><button class="btn" id="bk">⬇ Yedek al</button><label class="btn alt" style="display:inline-flex;align-items:center" for="rs">⬆ Yedekten yükle</label><input type="file" id="rs" accept=".json,application/json,text/plain" hidden></div>
+<p id="bkm" style="font-size:14px;color:var(--bio);margin:10px 0 0"></p>
+</div></section>
 <footer class="band">İşaretlerin bu cihazın tarayıcısında saklanır. Başarılar! 🍀</footer>
 
 <script>
@@ -492,6 +499,22 @@ function yd(){$('yl').innerHTML=S.y.length?S.y.map((x,i)=>`<li class="${x.ok?'ok
  $('yl').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.y.splice(+b.dataset.del,1);save();yd()})}
 $('yf').onsubmit=e=>{e.preventDefault();S.y.unshift({k:$('yk').value.trim(),n:$('yn').value.trim(),t:fmt(T),ok:false});save();$('yk').value=$('yn').value='';yd()};
 yd();
+// kalıcı depolama + yedek
+{let okLS=true;try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){okLS=false}
+ const app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ const st=$('stat');
+ const show=p=>{st.innerHTML=!okLS?'⚠️ <b>Kayıt yapılamıyor.</b> Büyük ihtimalle gizli (özel) sekmedesin ya da linki WhatsApp/Instagram içinden açtın. Linki <b>Safari</b>\'de normal sekmede aç ve Ana Ekrana Ekle.'
+  :app?'✅ Uygulama olarak açıksın; verilerin bu telefonda kalıcı saklanıyor.'+(p?' (Kalıcı depolama açık.)':'')
+  :'ℹ️ Şu an tarayıcıdasın. Verilerin silinmemesi için siteyi <b>Ana Ekrana Ekle</b> ve hep o simgeden aç.';st.style.color=okLS?'var(--ink)':'#d9437a'};
+ show(false);
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().then(show).catch(()=>{});
+ $('bk').onclick=()=>{flush&&S.k&&flush();const data=JSON.stringify(S),name='hedef-yedek-'+key(new Date())+'.json';
+  try{const f=new File([data],name,{type:'application/json'});
+   if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:'Hedef ÖABT yedeği'}).then(()=>{$('bkm').textContent='Yedek paylaşıldı ✔'}).catch(()=>{});return}}catch(e){}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();$('bkm').textContent='Yedek indirildi: '+name};
+ $('rs').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(typeof d!=='object'||!d)throw 0;
+   S=Object.assign({c:{},d:[],p:{},t:{},o:{},y:[]},d);save();$('bkm').textContent='Yedek yüklendi ✔ Sayfa yenileniyor…';setTimeout(()=>location.reload(),900)})
+  .catch(()=>{$('bkm').textContent='Bu dosya okunamadı. Doğru yedek dosyasını seçtiğinden emin ol.'})};}
 // iPhone: Safari'de ve henüz kurulmamışsa kurulum ipucu göster
 {const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
  app=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
