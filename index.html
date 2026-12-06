@@ -78,9 +78,21 @@ form input{width:100%;font-size:16px;padding:9px;border:1px solid var(--line);bo
 .rv td:first-child{white-space:nowrap;font-weight:600}
 .rules li{margin:6px 0}
 .streak{font:700 44px Lexend;color:var(--kim)}
+.calc{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr));gap:6px 8px;align-items:center;font-size:14px}
+.calc input{width:100%;font-size:16px;padding:7px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);text-align:right}
+.calc .h{color:var(--mut);font-size:13px;text-align:right}
+.nres{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.nres div{background:var(--bg);border-radius:14px;padding:10px 14px}.nres small{display:block;color:var(--mut)}
+.nres b{font:700 34px Lexend;color:var(--fiz)}.nres div+div b{color:var(--ags)}
+.ylist{list-style:none;padding:0;margin:12px 0 0;max-height:260px;overflow:auto}
+.ylist li{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
+.ylist li.ok{opacity:.5;text-decoration:line-through}.ylist li div{flex:1}
+.ylist button{min-width:36px;min-height:36px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--ink);cursor:pointer}
+.goto{margin-left:auto}
 footer{color:var(--mut);font-size:13px;text-align:center}
 .scroll{overflow-x:auto}
-@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:600px){#yf{grid-template-columns:minmax(0,1fr)!important}.goto{margin-left:0}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6em;font-weight:600;color:var(--mut)}.stack td:empty{display:none}form{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
@@ -100,7 +112,7 @@ footer{color:var(--mut);font-size:13px;text-align:center}
 
 <main>
 <section class="band" id="ajanda"><div class="wrap">
-<h2>16 haftalık ajanda</h2>
+<div class="wkhead"><h2 style="margin:0">16 haftalık ajanda</h2><button class="btn goto" id="goto">📍 Bu haftaya git</button></div>
 <div class="tabs" id="tabs"></div>
 <div id="week"></div>
 </div></section>
@@ -118,6 +130,19 @@ footer{color:var(--mut);font-size:13px;text-align:center}
   <h3 style="margin-top:16px;font-size:16px">Telafi edilecekler</h3><ul class="miss" id="miss"></ul>
  </div>
 </div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid3" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+<div class="card"><h3>Net hesaplayıcı</h3>
+<p style="font-size:14px;color:var(--mut);margin:0 0 10px">4 yanlış 1 doğruyu götürür. Net = Doğru − Yanlış ÷ 4</p>
+<div class="calc" id="calc"></div>
+<div class="nres"><div><small>ÖABT net</small><b id="no">0</b></div><div><small>AGS net</small><b id="na">0</b></div></div>
+<div class="btns" style="justify-content:flex-start;margin-top:12px"><button class="btn" id="tolog">Deneme olarak kaydet</button><button class="btn alt" id="cclr">Temizle</button></div>
+</div>
+<div class="card"><h3>Yanlış defteri</h3>
+<p style="font-size:14px;color:var(--mut);margin:0 0 10px">Yanlış yaptığın sorunun konusunu ve nedenini yaz; öğrenince ✓ ile kapat.</p>
+<form id="yf" style="grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto"><div><label for="yk">Konu</label><input id="yk" required placeholder="ör. Kırılma"></div><div><label for="yn">Neden / not</label><input id="yn" placeholder="ör. Snell formülünü karıştırdım"></div><button class="btn">Ekle</button></form>
+<ul class="ylist" id="yl"></ul>
+</div></div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap card">
 <h2 style="font-size:24px">Deneme netlerim</h2>
@@ -277,6 +302,23 @@ const beep=()=>{try{const a=new AudioContext(),o=a.createOscillator();o.frequenc
 $('pstart').onclick=()=>{if(tm){clearInterval(tm);tm=null}else tm=setInterval(()=>{if(--left<=0){if(work){S.p[pk]=(S.p[pk]||0)+1;save()}beep();work=!work;left=work?1500:300}pshow()},1000);pshow()};
 $('pskip').onclick=()=>{work=!work;left=work?1500:300;pshow()};
 $('preset').onclick=()=>{clearInterval(tm);tm=null;work=true;left=1500;pshow()};
+$('goto').onclick=()=>{sel=Math.min(15,Math.max(0,Math.floor(diff(T,START)/7)));renderAll();$('week').scrollIntoView({behavior:'smooth',block:'start'})};
+// net hesaplayıcı
+const CS=[['o','ÖABT – Alan bilgisi'],['o','ÖABT – Alan eğitimi'],['a','AGS – Türkçe'],['a','AGS – Matematik'],['a','AGS – Tarih'],['a','AGS – Coğrafya'],['a','AGS – Eğitim bilimleri'],['a','AGS – Mevzuat']];
+$('calc').innerHTML='<span></span><span class="h">Doğru</span><span class="h">Yanlış</span>'+CS.map((c,i)=>`<label for="cd${i}">${c[1]}</label><input type="number" min="0" inputmode="numeric" id="cd${i}" aria-label="${c[1]} doğru"><input type="number" min="0" inputmode="numeric" id="cy${i}" aria-label="${c[1]} yanlış">`).join('');
+let nets={o:0,a:0},used={o:false,a:false};
+const calc=()=>{nets={o:0,a:0};used={o:false,a:false};CS.forEach((c,i)=>{const d=$('cd'+i).value,y=$('cy'+i).value;if(d!==''||y!=='')used[c[0]]=true;nets[c[0]]+=(+d||0)-(+y||0)/4});
+ $('no').textContent=+nets.o.toFixed(2);$('na').textContent=+nets.a.toFixed(2)};
+$('calc').oninput=calc;
+$('cclr').onclick=()=>{$('calc').querySelectorAll('input').forEach(i=>i.value='');calc()};
+$('tolog').onclick=()=>{if(!used.o&&!used.a)return;S.d.push({t:key(T),o:used.o?+nets.o.toFixed(2):null,a:used.a?+nets.a.toFixed(2):null});save();deneme();$('cclr').onclick();$('chart').scrollIntoView({behavior:'smooth',block:'center'})};
+// yanlış defteri
+S.y=S.y||[];
+function yd(){$('yl').innerHTML=S.y.length?S.y.map((x,i)=>`<li class="${x.ok?'ok':''}"><div><b>${esc(x.k)}</b>${x.n?' · '+esc(x.n):''}<br><small style="color:var(--mut)">${esc(x.t)}</small></div><button data-ok="${i}" aria-label="Öğrendim">✓</button><button data-del="${i}" aria-label="Sil">✕</button></li>`).join(''):'<li style="color:var(--mut)">Henüz kayıt yok.</li>';
+ $('yl').querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{S.y[+b.dataset.ok].ok=!S.y[+b.dataset.ok].ok;save();yd()});
+ $('yl').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{S.y.splice(+b.dataset.del,1);save();yd()})}
+$('yf').onsubmit=e=>{e.preventDefault();S.y.unshift({k:$('yk').value.trim(),n:$('yn').value.trim(),t:fmt(T),ok:false});save();$('yk').value=$('yn').value='';yd()};
+yd();
 function renderAll(){header();today();tabs();week();prog();streak()}
 renderAll();deneme();pshow();
 }
